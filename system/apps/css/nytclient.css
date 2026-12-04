@@ -12,11 +12,35 @@
     overflow-x: hidden;
     box-sizing: border-box;
     padding: 10px;
+    padding-top: 50px !important;
 
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
     gap: 20px;
     align-content: start;
+}
+
+#nytclient_page_searchres {
+    width: 100%;
+    height: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+    box-sizing: border-box;
+    padding: 10px;
+    padding-top: 50px !important;
+
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px;
+    align-content: start;
+}
+
+#nytclient_page_searchres .nytclient_returnbtn {
+    position: fixed;
+    top: 50px;
+    left: 50%;
+    width: 95%;
+    transform: translateX(-51%);
 }
 
 #nytclient_page_player {
@@ -43,7 +67,7 @@
 
 /*Pagina para api key*/
 #nytclient_page_askapikey input::placeholder {
-    color: rgb(209, 209, 209);
+    color: var(--win-text-second);
 }
 
 #nytclient_page_askapikey input {
@@ -53,12 +77,9 @@
     border-radius: 8px;
     border: none;
 
-    background-color: rgba(255, 255, 255, 0.3);
-    color: white;
-}
-
-#nytclient_page_askapikey input:active {
-    background-color: rgba(255, 255, 255, 0.45);
+    background-color: var(--newui-elm-base);
+    border: 1px solid var(--newui-elm-border);
+    color: var(--win-text, white);
 }
 
 #nytclient_page_askapikey button {
@@ -68,23 +89,76 @@
     border-radius: 8px;
     border: none;
 
-    background-color: rgba(255, 255, 255, 0.3);
-    color: white;
-}
-
-#nytclient_page_askapikey button:hover {
-    background-color: rgba(255, 255, 255, 0.45);
+    background-color: var(--newui-elm-btn);
+    color: var(--win-text, white);
 }
 
 #nytclient_page_askapikey button:active {
-    background-color: transparent;
+    background-color: var(--newui-elm-active);
 }
 
 
 /*Pagina Home*/
+#nytclient_page_home .nytclient_home_searchbarwrapper {
+    position: fixed;
+    top: 50px;
+    left: 0;
+    width: 100%;
+
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    padding: 0 20px;
+
+    box-sizing: border-box;
+}
+
+#nytclient_page_home .nytclient_home_searchbarwrapper input {
+    width: 100%;
+    height: 28px;
+    flex: 1;
+    flex-shrink: 1;
+
+    border-radius: 999em;
+    background-color: rgba(42, 42, 42, 0.9);
+    backdrop-filter: blur(4px);
+    border: 1px solid rgb(82, 82, 82);
+    color: white;
+}
+
+#nytclient_page_home .nytclient_home_searchbarwrapper input:-webkit-autofill,
+#nytclient_page_home .nytclient_home_searchbarwrapper input:-webkit-autofill:hover,
+#nytclient_page_home .nytclient_home_searchbarwrapper input:-webkit-autofill:focus {
+    transition: background-color 5000s ease-in-out 0s;
+    -webkit-text-fill-color: #ffffff !important;
+}
+
+#nytclient_page_home .nytclient_home_searchbarwrapper button {
+    width: 70px;
+    height: 30px;
+    flex-shrink: 0;
+
+    border-radius: 999em;
+    background-color: rgba(42, 42, 42, 0.9);
+    backdrop-filter: blur(4px);
+    border: 1px solid rgb(82, 82, 82);
+    color: white;
+}
+#nytclient_page_home .nytclient_home_searchbarwrapper button:active {
+    background-color: rgb(52, 52, 52);
+    border: 1px solid rgb(94, 94, 94);
+}
+#nytclient_page_home .nytclient_home_searchbarwrapper button i {
+    font-size: 14px;
+    width: 14px;
+    height: 14px;
+    color: white;
+}
+
 .nyxclient_hvideodiv {
     width: 100%;
-    height: 280px;
+    height: 290px;
 
     border-radius: 8px;
     background-color: rgb(42, 42, 42);
@@ -147,17 +221,17 @@
 
 .nyxclient_hvideodiv .video_info .video_specs .video_views {
     color: white;
-    font-size: 14px;
+    font-size: 13px;
 }
 
 .nyxclient_hvideodiv .video_info .video_specs .video_author {
     color: white;
-    font-size: 14px;
+    font-size: 13px;
 }
 
 .nyxclient_hvideodiv .video_info .video_specs .video_btn {
     color: white;
-    font-size: 14px;
+    font-size: 13px;
     border-radius: 8px;
     border: none;
     background-color: rgb(58, 58, 58);
@@ -234,6 +308,8 @@
     padding: 10px;
 
     background-color: rgb(23, 23, 23);
+
+    color: white;
 }
 
 #nytclient_currvideotitle {
@@ -245,7 +321,7 @@
     white-space: pre-line;
 }
 
-#nytclient_returnbtn {
+.nytclient_returnbtn {
     margin-bottom: 10px;
     padding: 5px;
     width: 80px;
@@ -257,11 +333,11 @@
     color: white;
 }
 
-#nytclient_returnbtn:hover {
+.nytclient_returnbtn:hover {
     background-color: rgb(50, 50, 50);
 }
 
-#nytclient_returnbtn:active {
+.nytclient_returnbtn:active {
     background-color: transparent;
 }
 

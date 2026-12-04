@@ -312,7 +312,8 @@ const AppManager = {
             nyxpawslides: { width: '940px', height: '600px'},
             sysshutdown: { width: '360px', height: '540px'},
             safefilesmanager: { width: '435px', height: '390px'},
-            startupapps: { width: '435px', height: '390px'}
+            startupapps: { width: '435px', height: '390px'},
+            arcade: { width: '1270px', height: '630px'}
         };
         
         const defaultSize = { width: '700px', height: '480px' };

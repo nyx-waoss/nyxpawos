@@ -1,0 +1,128 @@
+/* ==========================================================================
+   theme.css  -  UNICA fuente de verdad de colores del sistema
+   --------------------------------------------------------------------------
+   - Las variables se definen UNA vez aqui. Nada de fallbacks en otros CSS:
+     usa var(--win-bg) y listo.
+   - Para agregar un tema nuevo: copia un bloque body.theme-xxx y cambia valores.
+   - Para agregar una variable nueva: agregala en body.theme-dark Y en los demas
+     temas (si falta en uno, hereda el valor de dark).
+   - El color de acento (--current-accent-color) NO vive aqui: lo pone
+     sysSetAccent() en theme.js, porque es independiente del tema.
+   ========================================================================== */
+
+/* Valores base (= tema oscuro). Se aplican aunque el body aun no tenga clase */
+:root,
+body.theme-dark {
+    color-scheme: dark;
+
+    /* Botones */
+    --btn-primary-base: rgb(0, 145, 255);
+    --btn-primary-hover: rgb(54, 168, 255);
+    --btn-primary-active: rgb(0, 126, 222);
+    --btn-alt-primary-base: rgba(106, 173, 255, 0.5);
+    --btn-alt-primary-border: rgba(88, 163, 255, 0.8);
+    --btn-secondary-base: rgba(75, 75, 75, 0.5);
+    --btn-secondary-hover: rgba(101, 101, 101, 0.66);
+    --btn-secondary-active: rgba(45, 45, 45, 0.5);
+
+    /* Barras del sistema */
+    --sysbar-base: rgba(0, 0, 0, 0.288);
+    --sysbar-second: #0000007b;
+    --sysbar-third: #181818ea;
+
+    /* Ventanas */
+    --win-bg: rgb(31, 31, 31);
+    --win-bg-translucent: rgba(0, 0, 0, 0.656);
+    --win-bg-static: rgb(43, 43, 43);
+    --win-second: rgba(0, 0, 0, 0.438);
+    --win-text: rgb(255, 255, 255);
+    --win-text-second: rgb(180, 180, 180);
+    --win-grab-bg: rgba(0, 0, 0, 0.288);
+    --win-grab-title: rgb(255, 255, 255);
+    --win-grab-btn-icon: rgb(255, 255, 255);
+    --win-grab-btn: rgba(0, 0, 0, 0.372);
+    --win-grab-btn-hover: rgba(107, 107, 107, 0.425);
+
+    /* App center */
+    --appcenter-el-bg: rgba(58, 58, 58, 0.94);
+    --appcenter-el-border: rgba(107, 107, 107, 0.94);
+    --appcenter-nk-hint: rgba(32, 32, 32, 0.9);
+
+    /* Settings / controles */
+    --uisetting-base: rgb(46, 46, 46);
+    --uisetting-hover: rgb(62, 62, 62);
+    --uisetting-second: #555;
+    --uisetting-third: #292929;
+    --settings-divider: rgba(255, 255, 255, 0.212);
+
+    /* Archivos */
+    --file-recombtn-base: rgba(255, 255, 255, 0.13);
+    --file-recombtn-hover: rgba(255, 255, 255, 0.205);
+    --file-recombtn-active: rgba(255, 255, 255, 0.08);
+    --file-btn-base: rgba(255, 255, 255, 0.15);
+    --file-btn-hover: rgba(255, 255, 255, 0.28);
+    --file-btn-active: rgba(255, 255, 255, 0.08);
+    --file-btn-selected: rgba(0, 78, 138, 0.419);
+    --file-btn-border: rgba(0, 0, 0, 0.5);
+
+    /* "New UI" */
+    --newui-elm-base: rgba(255, 255, 255, 0.03);
+    --newui-elm-active: rgba(255, 255, 255, 0.2);
+    --newui-elm-btn: rgba(255, 255, 255, 0.1);
+    --newui-elm-border: rgba(255, 255, 255, 0.1);
+    --newui-listel-hover: rgba(255, 255, 255, 0.205);
+
+    /* Iconos */
+    --icon-filter: brightness(0) invert(1);
+}
+
+/* Tema claro: solo lo que cambia respecto al oscuro */
+body.theme-light {
+    color-scheme: light;
+
+    --btn-alt-primary-base: rgba(62, 130, 255, 0.7);
+    --btn-alt-primary-border: rgba(44, 139, 255, 0.8);
+    --btn-secondary-base: rgba(255, 255, 255, 0.5);
+    --btn-secondary-hover: rgba(255, 255, 255, 0.66);
+    --btn-secondary-active: rgba(255, 255, 255, 0.5);
+
+    --sysbar-base: rgba(255, 255, 255, 0.288);
+    --sysbar-second: #ffffff7b;
+    --sysbar-third: #ffffffea;
+
+    --win-bg: rgb(240, 240, 240);
+    --win-bg-static: rgb(234, 234, 234);
+    --win-second: rgba(255, 255, 255, 0.438);
+    --win-text: rgb(0, 0, 0);
+    --win-text-second: rgb(97, 97, 97);
+    --win-grab-bg: rgba(255, 255, 255, 0.288);
+    --win-grab-title: rgb(0, 0, 0);
+    --win-grab-btn-icon: rgb(0, 0, 0);
+    --win-grab-btn: rgba(255, 255, 255, 0.372);
+    --win-grab-btn-hover: rgba(0, 0, 0, 0.425);
+
+    --appcenter-el-bg: rgba(222, 222, 222, 0.94);
+    --appcenter-el-border: rgba(183, 183, 183, 0.94);
+    --appcenter-nk-hint: rgba(218, 218, 218, 0.9);
+
+    --uisetting-base: rgb(226, 226, 226);
+    --uisetting-hover: rgb(203, 203, 203);
+    --uisetting-second: #b4b4b4;
+    --uisetting-third: #9c9c9c;
+    --settings-divider: rgba(50, 50, 50, 0.212);
+
+    --file-recombtn-base: rgba(0, 0, 0, 0.13);
+    --file-recombtn-hover: rgba(0, 0, 0, 0.205);
+    --file-recombtn-active: rgba(0, 0, 0, 0.3);
+    --file-btn-base: rgba(0, 0, 0, 0.2);
+    --file-btn-hover: rgba(0, 0, 0, 0.35);
+    --file-btn-active: rgba(0, 0, 0, 0.5);
+
+    --newui-elm-base: rgba(0, 0, 0, 0.03);
+    --newui-elm-active: rgba(0, 0, 0, 0.2);
+    --newui-elm-btn: rgba(0, 0, 0, 0.1);
+    --newui-elm-border: rgba(0, 0, 0, 0.1);
+    --newui-listel-hover: rgba(0, 0, 0, 0.15);
+
+    --icon-filter: brightness(0) invert(0);
+}

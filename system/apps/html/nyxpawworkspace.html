@@ -13,52 +13,52 @@
             <button onclick="NPWGotoPage('aboutprogram')" data-i18n="npwosp_sidebar_about">ℹ️ Sobre Workspace</button>
         </div>
         <div id="npwosp_appsgrid" class="npwosp_page hidden">
-            <div class="npwosp_appdiv">
+            <div class="npwosp_appdiv" onclick="sysExecApp('nyxpawdocs')">
                 <img alt="Icono" src="assets/apps/nyxpawdocs/4.png" class="appdiv_icon">
                 <div class="appdiv_info">
                     <p class="appname">Docs</p>
                     <p class="appdescription" data-i18n="npwosp_aboutdoc">Crea y edita documentos de forma simple</p>
-                    <button class="adbtn" onclick="sysExecApp('nyxpawdocs')" data-i18n="npwosp_open">Abrir -></button>
+                    <button class="adbtn" data-i18n="npwosp_open">Abrir -></button>
                 </div>
             </div>
-            <div class="npwosp_appdiv">
+            <div class="npwosp_appdiv" onclick="sysExecApp('nyxpawslides')">
                 <img alt="Icono" src="assets/apps/nyxpawslides.png" class="appdiv_icon">
                 <div class="appdiv_info">
                     <p class="appname">Slides</p>
                     <p class="appdescription" data-i18n="npwosp_aboutsl">Diseña presentaciones claras, rápidas y atractivas</p>
-                    <button class="adbtn" onclick="sysExecApp('nyxpawslides')" data-i18n="npwosp_open">Abrir -></button>
+                    <button class="adbtn" data-i18n="npwosp_open">Abrir -></button>
                 </div>
             </div>
-            <div class="npwosp_appdiv">
+            <div class="npwosp_appdiv" onclick="sysExecApp('nyxpawsheets')">
                 <img alt="Icono" src="assets/apps/nyxpawsheets.png" class="appdiv_icon">
                 <div class="appdiv_info">
                     <p class="appname">Sheets</p>
                     <p class="appdescription" data-i18n="npwosp_aboutsh">Organiza, calcula y visualiza datos fácilmente</p>
-                    <button class="adbtn" onclick="sysExecApp('nyxpawsheets')" data-i18n="npwosp_open">Abrir -></button>
+                    <button class="adbtn" data-i18n="npwosp_open">Abrir -></button>
                 </div>
             </div>
-            <div class="npwosp_appdiv">
+            <div class="npwosp_appdiv" onclick="sysExecApp('notebookai')">
                 <img alt="Icono" src="assets/apps/nyxpawnotebook.png" class="appdiv_icon">
                 <div class="appdiv_info">
                     <p class="appname">Notebook AI</p>
                     <p class="appdescription" data-i18n="npwosp_aboutnai">Piensa, aprende y explora ideas con IA</p>
-                    <button class="adbtn" onclick="sysExecApp('notebookai')" data-i18n="npwosp_open">Abrir -></button>
+                    <button class="adbtn" data-i18n="npwosp_open">Abrir -></button>
                 </div>
             </div>
-            <div class="npwosp_appdiv">
+            <div class="npwosp_appdiv" onclick="sysExecApp('pdfviewer')">
                 <img alt="Icono" src="assets/apps/pdfviewer.png" class="appdiv_icon">
                 <div class="appdiv_info">
                     <p class="appname">PDF Viewer</p>
                     <p class="appdescription" data-i18n="npwosp_aboutpdf">Visualiza y navega archivos PDF fácilmente</p>
-                    <button class="adbtn" onclick="sysExecApp('pdfviewer')" data-i18n="npwosp_open">Abrir -></button>
+                    <button class="adbtn" data-i18n="npwosp_open">Abrir -></button>
                 </div>
             </div>
-            <div class="npwosp_appdiv">
+            <div class="npwosp_appdiv" onclick="/*sysExecApp('nyxpawdatabase')*/ showAlertBox('Pronto...', 'Esta aplicacion no esta disponible todavia...', {as_win:true,icon:'✨'})">
                 <img alt="Icono" src="assets/apps/nyxpawdb.png" class="appdiv_icon">
                 <div class="appdiv_info">
                     <p class="appname">DataBase</p>
                     <p class="appdescription" data-i18n="npwosp_aboutdb">Gestiona y estructura datos de forma flexible</p>
-                    <button class="adbtn" onclick="/*sysExecApp('nyxpawdatabase')*/ showAlertBox('Pronto...', 'Esta aplicacion no esta disponible todavia...', {as_win:true,icon:'✨'})" data-i18n="npwosp_open">Abrir -></button>
+                    <button class="adbtn" data-i18n="npwosp_open">Abrir -></button>
                 </div>
             </div>
         </div>

@@ -9,18 +9,20 @@ window.AppMetadata.virtualenv = {
 
 //Codigo aqui:
 
-const iframe = document.getElementById('virtualenviframe');
+const virtualenv_iframe = document.getElementById('virtualenviframe');
 
 //Codigo arriba ⬆️⬆️
 
 function init_virtualenv() {
     console.log('Initiating virtualenv...');
-    iframe.src = 'virtualenv.html';
+    virtualenv_iframe.src = 'virtualenv.html';
+    SysVar.preventSleepScreen = true;
 }
 
 function cleanup_virtualenv() {
     console.log('Cleaning virtualenv...');
-    iframe.src = 'system_appload.html?img=assets/apps/virtualenv.png';
+    virtualenv_iframe.src = 'system_appload.html?img=assets/apps/virtualenv.png';
+    SysVar.preventSleepScreen = false;
 }
 
 window.scriptReady('virtualenv');

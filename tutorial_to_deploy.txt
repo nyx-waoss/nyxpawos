@@ -7,10 +7,9 @@ git commit -m "change description"
 git push origin main
 
 
-
 For big updates (26.0 --> 26.1):
-git checkout -b v26.1 #current version
-git push origin v26.1 #current version
+git checkout -b v26.1 #current uploaded version
+git push origin v26.1 #current uploaded version
 git commit --allow-empty -m "trigger deploy"
 git push origin v26.1
 
@@ -18,3 +17,16 @@ git checkout main
 git add .
 git commit -m "v26.2 Public Alpha" #new version
 git push origin main
+
+
+
+IMPORTANT: WHEN USING CLAUDE CODE
+For backups (For example, run this before running claude code):
+git add .
+git commit -m "Backup before running Claude"
+
+Check what files got modified:
+git status
+
+If Claude fucked up ur project, run ts:
+git reset --hard HEAD

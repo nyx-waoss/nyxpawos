@@ -15,10 +15,12 @@
     flex-direction: column;
     align-items: center;
     gap: 8px;
-    background-color: #ffffff18;
-    border-radius: 8px;
+    background-color: var(--newui-elm-base);
+    border: 1px solid var(--newui-elm-border);
+    border-radius: 12px;
     padding: 12px;
     margin-right: auto;
+    box-sizing: border-box;
 }
 
 #eventviewer_centerdiv {
@@ -26,43 +28,45 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 8px;
+    gap: 0;
     flex: 1;
     overflow-y: auto;
 }
 
 #eventviewer_rightsidebar {
-    width: 230px;
+    width: 250px;
     height: 100%;
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 8px;
-    background-color: #ffffff18;
-    border-radius: 8px;
+    background-color: var(--newui-elm-base);
+    border: 1px solid var(--newui-elm-border);
+    border-radius: 12px;
     padding: 12px;
     margin-left: auto;
+    box-sizing: border-box;
 }
 
 .eventviewer_btn {
     height: 28px;
     width: 100%;
-    background-color: rgba(255, 255, 255, 0.13);
-    color: white;
+    background-color: var(--newui-elm-btn);
+    color: var(--win-text, white);
     border: none;
-    border-radius: 8px;
+    border-radius: 999em;
 }
 
-.eventviewer_btn:hover {
+/*.eventviewer_btn:hover {
     background-color: rgba(255, 255, 255, 0.205);
-}
+}*/
 
 .eventviewer_btn:active {
-    background-color: rgba(255, 255, 255, 0.324);
+    background-color: var(--newui-elm-active);
 }
 
 .eventviewer_event {
-    background-color: rgba(255, 255, 255, 0.265);
+    background-color: transparent;
     box-sizing: border-box;
     width: 100%;
     border-radius: 8px;
@@ -75,7 +79,7 @@
 }
 
 .eventviewer_event:hover {
-    background-color: rgba(255, 255, 255, 0.205);
+    background-color: var(--newui-listel-hover);
 }
 
 .eventviewer_text {

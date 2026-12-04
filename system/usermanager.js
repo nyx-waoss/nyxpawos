@@ -40,70 +40,48 @@ async function verifyPassword(inputPassword, storedHash, storedSalt) {
 }
 //==================================================================
 
+function applyUserAccentColor(newcolor) {
+    const color = newcolor || 'rgb(0, 145, 255)';
+    SysVar.currentuser.accentColor = color;
+    document.documentElement.style.setProperty('--current-accent-color', color);
+}
+
 async function sysAskLoginPassword(user) {
     loginin_user = user;
     const userData = sysUsers[loginin_user];
-    if (!sysUsers[loginin_user]) {
-        sysBsod('X-USR-NUL', 'Attempted access to a non-existent user! This error should not occur unless system files have been modified.')
+
+    if (!userData) {
+        console.warn(`sysAskLoginPassword: user "${user}" does not exist`);
+        showAlertBox('msgbox_err', `El usuario "${user}" no existe`, {as_win:true, icon:'❌'});
+        return { success: false, message: 'El usuario no existe' };
     }
 
     const userDiv = document.querySelector(`[data-username="${user}"]`);
-    const loginText = userDiv.querySelector('.loginscr_logintext');
-    loginText.textContent = 'Iniciando sesion...';
+    const loginText = userDiv?.querySelector('.loginscr_logintext');
+    if (loginText) loginText.textContent = 'Iniciando sesion...';
+
     try {
         document.documentElement.requestFullscreen();
     } catch(e) {
         console.log('Fullscreen not available:', e);
     }
 
-    const hasNoPassword = (userData.passwordHash === undefined && 
+    const hasNoPassword = (userData.passwordHash === undefined &&
                           (userData.password === undefined || userData.password === ''))
-                       || (userData.passwordHash !== undefined && 
+                       || (userData.passwordHash !== undefined &&
                           userData.passwordSalt !== undefined &&
                           await verifyPassword('', userData.passwordHash, userData.passwordSalt));
 
     if (hasNoPassword) {
-        if (userData.permlevel === undefined) {
-            userData.permlevel = 'user';
-            if (loginin_user === 'user') {
-                userData.permlevel = 'admin';
-            }
-            localStorage.setItem('sysUsers', JSON.stringify(sysUsers));
-        }
-        SysVar.currentuser.user = loginin_user;
-        SysVar.currentuser.dName = userData.displayName;
-        SysVar.currentuser.permissions = userData.permlevel;
-        if (SysVar.currentuser.permissions === 'dev' || SysVar.currentuser.permissions === 'unsafe' || SysVar.currentuser.permissions === 'system') {
-            SysVar.devMode = true;
-        } else {
-            SysVar.devMode = false;
-        }
-        SysVar.lockedSession = false;
-        const userWallpaper = sysUsers[loginin_user]?.wallpaper;
-        if (userWallpaper) {
-            syssetwallpaperto(userWallpaper);
-        } else {
-            syssetwallpaperto('default');
-        }
-        setTimeout(() => {
-            const restoringUser = loginin_user;
-            if (SysVar.windowsBeforeLock[restoringUser]?.length > 0) {
-                SysVar.windowsBeforeLock[restoringUser].forEach(winId => {
-                    const win = document.getElementById(winId);
-                    if (win) win.classList.remove('hidden');
-                });
-                delete SysVar.windowsBeforeLock[restoringUser];
-            }
-            SysVar.userBeforeLock = null;
-        },1000);
-        if (!SysVar.loggedUsers.includes(loginin_user)) {
-            SysVar.loggedUsers.push(loginin_user);
-        }
+        const result = await attemptLogin(user, '');
+
         setTimeout(() => {
             loginscr.classList.add('hidden');
             showAppBar();
             showTopBar();
         }, 700);
+
+        return result;
     } else {
         askForPasswordWin.style.zIndex = 9005;
         askForPasswordWin.style.removeProperty('opacity');
@@ -112,6 +90,7 @@ async function sysAskLoginPassword(user) {
             askForPasswordWin.classList.add('window_anim_open');
         }, 10);
         loginscrPassInput.focus();
+        return { success: false, message: 'Esperando contraseña' };
     }
 }
 
@@ -122,6 +101,8 @@ function sysclosesesion() {
     SysVar.lockedSession = true;
     SysVar.currentuser.user = 'system';
     SysVar.currentuser.dName = 'System';
+    SysVar.currentuser.accentColor = 'rgb(0, 145, 255)';
+    applyUserAccentColor('rgb(0, 145, 255)');
     SysVar.currentuser.permissions = 'system';
     SysVar.devMode = false;
     SysVar.loggedUsers = SysVar.loggedUsers.filter(u => u !== SysVar.currentuser.user);
@@ -189,90 +170,112 @@ loginscrBtnCancel.addEventListener('click', () => {
     loginText.textContent = 'Iniciar sesion';
 });
 
-async function tryLoginToUser() {
-    if (!sysUsers[loginin_user]) {
-        sysBsod('X-USR-NUL', 'Attempted access to a non-existent user! This error should not occur unless system files have been modified.')
+async function attemptLogin(username, password) {
+    const userData = sysUsers[username];
+
+    if (!userData) {
+        return { success: false, message: 'El usuario no existe' };
     }
 
     if (!SysVar.sessionAutoStart.includes('session')) {
         console.error('Session not found');
-        showAlertBox('msgbox_err', 'Session not found!', {as_win:true,icon:'❌'});
-        return;
+        return { success: false, message: 'Session not found' };
     }
 
-    const userData = sysUsers[loginin_user];
-    const userDiv = document.querySelector(`[data-username="${loginin_user}"]`);
-    const loginText = userDiv.querySelector('.loginscr_logintext');
-
-    const isLegacyUser = userData.password !== undefined && 
+    const isLegacyUser = userData.password !== undefined &&
                          userData.passwordHash === undefined;
 
     let loginSuccess = false;
 
     if (isLegacyUser) {
-        loginSuccess = (loginscrPassInput.value === userData.password);
+        loginSuccess = (password === userData.password);
 
         if (loginSuccess) {
-            console.log(`[Security Warning] ${loginin_user} has old password system! Auto-migrating to hash...`);
-            const { hash, salt } = await hashPassword(loginscrPassInput.value);
+            console.log(`[Security Warning] ${username} has old password system! Auto-migrating to hash...`);
+            const { hash, salt } = await hashPassword(password);
             userData.passwordHash = hash;
             userData.passwordSalt = salt;
             delete userData.password;
             localStorage.setItem('sysUsers', JSON.stringify(sysUsers));
-            console.log(`${loginin_user}'s password successfully migrated to hash.`);
+            console.log(`${username}'s password successfully migrated to hash.`);
         }
+    } else if (userData.passwordHash !== undefined) {
+        loginSuccess = await verifyPassword(password, userData.passwordHash, userData.passwordSalt);
     } else {
-        loginSuccess = await verifyPassword(
-            loginscrPassInput.value,
-            userData.passwordHash,
-            userData.passwordSalt
-        );
+        loginSuccess = (password === '' || password === undefined);
     }
 
-    if (loginSuccess) {
-        if (userData.permlevel === undefined) {
-            userData.permlevel = 'user';
-            if (loginin_user === 'user') {
-                userData.permlevel = 'admin';
-            }
-            localStorage.setItem('sysUsers', JSON.stringify(sysUsers));
+    if (!loginSuccess) {
+        return { success: false, message: 'Contraseña incorrecta' };
+    }
+
+    if (userData.permlevel === undefined) {
+        userData.permlevel = 'user';
+        if (username === 'user') {
+            userData.permlevel = 'admin';
         }
+        localStorage.setItem('sysUsers', JSON.stringify(sysUsers));
+    }
+
+    loginin_user = username;
+
+    SysVar.currentuser.user = username;
+    SysVar.currentuser.dName = userData.displayName;
+    SysVar.currentuser.accentColor = userData.accentColor;
+    applyUserAccentColor(userData.accentColor);
+    SysVar.currentuser.permissions = userData.permlevel;
+
+    if (['dev', 'unsafe', 'system'].includes(SysVar.currentuser.permissions)) {
+        SysVar.devMode = true;
+    } else {
+        SysVar.devMode = false;
+    }
+
+    SysVar.lockedSession = false;
+
+    const userWallpaper = sysUsers[username]?.wallpaper;
+    syssetwallpaperto(userWallpaper || 'default');
+
+    setTimeout(() => {
+        const restoringUser = username;
+        if (SysVar.windowsBeforeLock[restoringUser]?.length > 0) {
+            SysVar.windowsBeforeLock[restoringUser].forEach(winId => {
+                const win = document.getElementById(winId);
+                if (win) win.classList.remove('hidden');
+            });
+            delete SysVar.windowsBeforeLock[restoringUser];
+        }
+        SysVar.userBeforeLock = null;
+    }, 1000);
+
+    if (!SysVar.loggedUsers.includes(username)) {
+        SysVar.loggedUsers.push(username);
+    }
+
+    return { success: true, message: 'Login exitoso' };
+}
+
+async function tryLoginToUser() {
+    if (!sysUsers[loginin_user]) {
+        // Ya no crashea, solo muestra error en UI
+        const userDiv = document.querySelector(`[data-username="${loginin_user}"]`);
+        if (userDiv) {
+            userDiv.querySelector('.loginscr_logintext').textContent = 'Usuario no encontrado';
+        }
+        return;
+    }
+
+    const userDiv = document.querySelector(`[data-username="${loginin_user}"]`);
+    const loginText = userDiv.querySelector('.loginscr_logintext');
+
+    const result = await attemptLogin(loginin_user, loginscrPassInput.value);
+
+    if (result.success) {
         askForPasswordWin.classList.remove('window_anim_open');
         setTimeout(() => {
             askForPasswordWin.classList.add('hidden');
             askForPasswordWin.style.removeProperty('opacity');
         }, 200);
-
-        SysVar.currentuser.user = loginin_user;
-        SysVar.currentuser.dName = userData.displayName;
-        SysVar.currentuser.permissions = userData.permlevel;
-        if (SysVar.currentuser.permissions === 'dev' || SysVar.currentuser.permissions === 'unsafe' || SysVar.currentuser.permissions === 'system') {
-            SysVar.devMode = true;
-        } else {
-            SysVar.devMode = false;
-        }
-        SysVar.lockedSession = false;
-        const userWallpaper = sysUsers[loginin_user]?.wallpaper;
-        if (userWallpaper) {
-            syssetwallpaperto(userWallpaper);
-        } else {
-            syssetwallpaperto('default');
-        }
-        setTimeout(() => {
-            const restoringUser = loginin_user;
-            if (SysVar.windowsBeforeLock[restoringUser]?.length > 0) {
-                SysVar.windowsBeforeLock[restoringUser].forEach(winId => {
-                    const win = document.getElementById(winId);
-                    if (win) win.classList.remove('hidden');
-                });
-                delete SysVar.windowsBeforeLock[restoringUser];
-            }
-            SysVar.userBeforeLock = null;
-        },1000);
-
-        if (!SysVar.loggedUsers.includes(loginin_user)) {
-            SysVar.loggedUsers.push(loginin_user);
-        }
 
         setTimeout(() => {
             loginscr.classList.add('hidden');
@@ -325,7 +328,7 @@ async function tryLoginToUser() {
 
     } else {
         askForPasswordWin.classList.add('hidden');
-        loginText.textContent = 'Contraseña incorrecta!';
+        loginText.textContent = result.message === 'El usuario no existe' ? 'Usuario no encontrado' : 'Contraseña incorrecta!';
         loginscrPassInput.value = '';
     }
 }
@@ -342,7 +345,7 @@ loginscrPassInput.addEventListener('keydown', (e) => {
 
 
 
-async function sysCreateUser(username, displayName, password, usrpermissions='user') {
+async function sysCreateUser(username, displayName, password, usrpermissions='user', accentColor='rgb(0, 145, 255)') {
     if (sysUsers[username]) {
         return {success: false, message: 'The username is already taken!'};
     }
@@ -359,7 +362,8 @@ async function sysCreateUser(username, displayName, password, usrpermissions='us
         passwordSalt: salt,
         password: undefined,
         createdAt: Date.now(),
-        permlevel: usrpermissions
+        permlevel: usrpermissions,
+        accentColor: accentColor
     };
 
     window.fs.createFolder(username, '/home');
@@ -628,6 +632,32 @@ sysaskfornewuserdataBtnLogin.addEventListener('click', () => {
         winSysAskForNewUserData.style.removeProperty('opacity');
     }, 200);
 });
+
+(function migrateAccentColor() {
+    let changed = false;
+    for (const username in sysUsers) {
+        if (!sysUsers[username].accentColor) {
+            sysUsers[username].accentColor = 'rgb(0, 145, 255)';
+            changed = true;
+            console.log(`[Migration] accentColor added to user: ${username}`);
+        }
+    }
+    if (changed) localStorage.setItem('sysUsers', JSON.stringify(sysUsers));
+})();
+
+function changeUserAccentColor(username, newcolor) {
+    const user = sysUsers[username];
+    if (!user) return { success:false, message:'User does not exists' };
+
+    user.accentColor = newcolor;
+    localStorage.setItem('sysUsers', JSON.stringify(sysUsers));
+
+    if (username === SysVar.currentuser.user) {
+        applyUserAccentColor(newcolor);
+    }
+
+    return { success:true, message:'Color modified' };
+}
 
 window.scriptReady('usermanager');
 

@@ -263,19 +263,24 @@
                     <h4>Tema</h4>
                     <div class="uisetting">
                         <label>Tema</label>
-                        <select class="select">
-                            <option>Claro</option>
-                            <option>Oscuro</option>
-                            <option>Automatico</option>
+                        <select class="select" id="settings_themeselect">
+                            <option value="light">Claro</option>
+                            <option value="dark">Oscuro</option>
                         </select>
                     </div>
                     <div class="uisetting">
                         <label>Color de acento</label>
-                        <select class="select">
-                            <option>Rojo</option>
-                            <option>Verde</option>
-                            <option>Azul</option>
+                        <select class="select" id="settings_theme_accentcolor">
+                            <option value="rgb(206, 54, 54)">Rojo</option>
+                            <option value="rgb(53, 185, 53)">Verde</option>
+                            <option value="rgb(0, 145, 255)">Azul</option>
+                            <option value="rgb(230, 180, 54)">Amarillo</option>
+                            <option value="rgb(54, 230, 230)">Celeste</option>
+                            <option value="rgb(212, 48, 204)">Rosado</option>
+                            <option value="rgb(144, 55, 222)">Morado</option>
+                            <option value="rgb(146, 155, 179)">Gris</option>
                         </select>
+                        <input type="color" id="settings_theme_customcolor">
                     </div>
                     <div class="uisetting">
                         <label>Estilo de los iconos</label>
@@ -529,7 +534,7 @@
                 <div class="tab-content" id="apps">
                     <h3>Aplicaciones y paquetes</h3>
                     <div class="uisetting">
-                        <button class="btn primary" onclick="sysExecApp('safefilesmanager')">Administrar aplicaciones confiables</button>
+                        <button class="btn primary" onclick="settings_openSafeFiles()">Administrar aplicaciones confiables</button>
                     </div>
                     <div class="uisetting" style="display: flex; flex-direction: column; gap: 5px;">
                         <h4>Aplicaciones del sistema:</h4>
@@ -639,21 +644,23 @@
                         <!--<h5>Therian Edition</h5>-->
                     </div>
                     <div class="uisetting">
-                        <p id="settings_systemversion">Version del sistema: Cargando...</p>
+                        <p id="settings_systemversion">System Version: Cargando...</p>
                         <p>OPEN SOURCE - PUBLIC ALPHA</p>
                         <p>Kernel: NekoKS 1.0</p>
                         <p>CPU: Intel Core i7-11800H</p>
                         <p>RAM: 16 GB</p>
-                        <p>Almacenamiento: 1 TB SSD</p>
-                        <p>Tipo del OS: 64 bits</p>
-                        <h4>Basado en NyxPaw Core</h4>
+                        <p>Storage: 1 TB SSD</p>
+                        <p>OS Type: 64 bits</p>
+                        <h4>Created by Nyx-waoss</h4>
                     </div>
                     <div class="uisetting">
                         <label>Nombre del dispositivo</label>
                         <input class="text-input" type="text" placeholder="Mi PC">
                     </div>
                     <div class="uisetting">
-                        <button class="btn primary" onclick="formatSystem()" data-i18n="settings_formatsys">Formatear sistema</button>
+                        <button class="btn" onclick="formatSystem()" data-i18n="settings_formatsys">Formatear sistema</button>
+                        <button class="btn" onclick="sysExecApp('thecreator')" data-i18n="settings_aboutthecreator">Sobre el creador</button>
+                        <button class="btn" onclick="sysExecApp('transferdata')" data-i18n="settings_transferdata">Transferir datos</button>
                     </div>
                 </div>
                 <div class="tab-content" id="country">

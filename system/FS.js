@@ -8,7 +8,7 @@ Sin este archivo el sistema no cargaria porque no podria encontrar los archivos 
 ⚠️ DISCLAMER:
 Este sistema de archivos antes funcionaba con local storage, esa version fue creada 95% por Nyx. Esta nueva version de indexed DB
 ha sido creada con inteligencia artificial, por lo que podrian haber inconsistencias y quiero aclarar que Nyx no sabe NADA de indexed DB, por eso
-se lo pidio a la IA. Sin embargo, hay algunas cosas que el mismo Nyx a modificado y agregado a este archivo, no todo esta creado por pura IA,
+se lo pidio a la IA. Sin embargo, hay algunas cosas que el mismo Nyx ha modificado y agregado a este archivo, no todo esta creado por pura IA,
 eso si, lo que ha cambiado nyx son cositas pequeñas que solo mejoran un poco la UX como el quick view o nombres de variables, pero nada mas.
 
 TL;DR
@@ -32,6 +32,7 @@ const FS_KEY     = 'root';
 
 let __fsCache = null;
 let __db      = null;
+let _fsReadOnly = false;
 
 function _openDB() {
     return new Promise((resolve, reject) => {
@@ -109,6 +110,10 @@ function getFileSystem() {
 }
 
 function saveFileSystem(fs) {
+    if (_fsReadOnly) {
+        console.warn('[FS] Write lock: filesystem set to read-only.');
+        return false;
+    }
     __fsCache = fs;
     _persistCache();
 }
@@ -739,6 +744,10 @@ async function _migrateFromLocalStorage() {
 }
 
 function saveImage(name, path, blob) {
+    if (_fsReadOnly) {
+        console.warn('[FS] Write lock: filesystem set to read-only.');
+        return Promise.resolve(false);
+    }
     if (!SysVar.sysRunningServices.some(item => item.id === 'filesystemNFS.srv')) {
         console.error('File System did not respond');
         return false;
@@ -1037,6 +1046,20 @@ async function execFile(name, path = currentDirectory) {
     setTimeout(() => notesSetTXArea(content), 90);
 }
 
+function fsLockWrites() {
+    _fsReadOnly = true;
+    console.log('[FS] Filesystem mounted as read-only successfully.');
+}
+
+function fsUnlockWrites() {
+    _fsReadOnly = false;
+    console.log('[FS] Filesystem mounted as read-write successfully.');
+}
+
+function fsIsReadOnly() {
+    return _fsReadOnly;
+}
+
 
 window.downloadPdfToFS = downloadPdfToFS;
 window.downloadImageToFS   = downloadImageToFS;
@@ -1063,6 +1086,9 @@ window.renameItem    = renameItem;
 window.copyItem      = copyItem;
 window.getFolderSize = getFolderSize;
 window.execFile = execFile;
+window.fsLockWrites = fsLockWrites;
+window.fsUnlockWrites = fsUnlockWrites;
+window.fsIsReadOnly = fsIsReadOnly;
 
 window.fs = {
     createFolder,
@@ -1089,7 +1115,10 @@ window.fs = {
     renameItem,
     copyItem,
     getFolderSize,
-    execFile
+    execFile,
+    fsLockWrites,
+    fsUnlockWrites,
+    fsIsReadOnly
 };
 
 window.initFileSystem = initFileSystem;

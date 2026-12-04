@@ -1,0 +1,68 @@
+<!-- Template - _transferdata deben ser iguales-->
+
+<div class="window hidden" id="win_transferdata">
+    <div class="grab">
+        <span class="grab-title">📤️  Transferencia de Datos</span>
+        <button class="grab-btn" id="btn_transferdata">X</button>
+    </div>
+    <div class="win_content content_transferdata">
+        <div class="transferdata_progress">
+            <div class="visualpg">
+                <div class="transferdata_step_circle" id="transferdata_steppg_info"></div>
+                <span>Inicio</span>
+            </div>
+            <div class="visualpg">
+                <div class="transferdata_step_circle" id="transferdata_steppg_select"></div>
+                <span>Seleccionar</span>
+            </div>
+            <div class="visualpg">
+                <div class="transferdata_step_circle" id="transferdata_steppg_transfer"></div>
+                <span>Exportar</span>
+            </div>
+            <div class="visualpg">
+                <div class="transferdata_step_circle" id="transferdata_steppg_end"></div>
+                <span>Finalizar</span>
+            </div>
+        </div>
+
+        <div class="transferdata_pageswrapper">
+            <div class="transferdata_page hidden" id="transferdata_info">
+                <h2>Bienvenido al gestor de datos de NyxPawOS.</h2>
+                <span>Con esta herramienta puede transferir sus datos a un nuevo dispositivo o hacer una copia de seguridad de sus datos.</span>
+                <span>Al finalizar la transferencia, los datos en este equipo no se eliminaran.</span>
+                <span>Podra seleccionar si desea transferir todos sus datos, solo documentos, o solo configuraciones.</span>
+
+                <button onclick="transferdata_gotoPage('select')">Continuar</button>
+            </div>
+            <div class="transferdata_page hidden" id="transferdata_select">
+                <h2>Datos a transferir</h2>
+                <span>Seleccione los datos que quiere transferir o exportar a su nuevo equipo</span>
+
+                <div class="option_wrapper">
+                    <span>Documentos y archivos</span>
+                    <input type="checkbox" id="transferdata_checkbox_docs" checked>
+                </div>
+                <div class="option_wrapper">
+                    <span>Configuraciones y usuarios</span>
+                    <input type="checkbox" id="transferdata_checkbox_config" checked>
+                </div>
+
+                <span>Al presionar el boton "transferir", se empezaran a exportar sus datos</span>
+                <button onclick="transferdata_gotoPage('transfer')">Transferir</button>
+            </div>
+            <div class="transferdata_page hidden" id="transferdata_transfer">
+                <h2>Exportando...</h2>
+                <span>Por favor espere, sus datos se estan exportando...</span>
+                <img src="assets/loading.gif" alt="Loading...">
+            </div>
+            <div class="transferdata_page hidden" id="transferdata_end">
+                <h2>Datos transferidos</h2>
+                <span>Guarde su archivo .ndat y transfieralo a el nuevo equipo.</span>
+
+                <button onclick="AppManager.unloadApp('transferdata')">Cerrar</button>
+            </div>
+        </div>
+
+    </div>
+    <div class="resize-handle"></div>
+</div>

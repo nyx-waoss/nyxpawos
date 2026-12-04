@@ -9,7 +9,6 @@
                 <div class="syssetup_container">
                     <img class="syssetup_img" src="assets/therianb.png" alt="Therian OS Logo">
                     <h1 data-i18n="syssetup_welcome">Bienvenido a NyxPaw OS</h1>
-                    <!--<h2>Therian Edition ✨</h2>-->
                     <div class="syssetup_divider"></div>
                     <p data-i18n="syssetup_willprepare">Bienvenido! Pepararemos tu sistema, solo tomara un momento.</p>
                     <button class="syssetup_btn" onclick="showSyssetupScr('language')" data-i18n="syssetup_start">Comenzar  →</button>
@@ -47,7 +46,21 @@
                         <option>China</option>
                         <option>Other...</option>
                     </select>
-                    <button class="syssetup_btn" onclick="showSyssetupScr('styles')" data-i18n="syssetup_next">Continuar</button>
+                    <button class="syssetup_btn" onclick="showSyssetupScr('transferfirst')" data-i18n="syssetup_next">Continuar</button>
+                </div>
+            </div>
+
+            <div class="syssetup_screen" id="syssetup_transferfirst">
+                <div class="syssetup_container">
+                    <img class="syssetup_img" src="system/systemApps/assets/box.png" alt="Transferencia">
+                    <h1 data-i18n="syssetup_transferdata">Transferir Datos</h1>
+                    <div class="syssetup_divider"></div>
+                    <p data-i18n="syssetup_transferdatalong">Quieres transferir tus datos de un dispositivo NyxPaw anterior?</p>
+                    <select id="syssetup_transfertype">
+                        <option value="asnew" data-i18n="syssetup_setupasnew" selected>Configurar como dispositivo nuevo</option>
+                        <option value="dotrans" data-i18n="syssetup_dotransfer">Transferir datos de un dispositivo NyxPaw anterior</option>
+                    </select>
+                    <button class="syssetup_btn" onclick="syssetup_checkForTransferType()" data-i18n="syssetup_next">Continuar</button>
                 </div>
             </div>
 
@@ -57,10 +70,9 @@
                     <h1 data-i18n="syssetup_customize">Personalizacion</h1>
                     <div class="syssetup_divider"></div>
                     <p data-i18n="syssetup_theme">Tema:</p>
-                    <select>
-                        <option>Oscuro</option>
-                        <option>Claro</option>
-                        <option>Automatico</option>
+                    <select id="syssetup_themeselect">
+                        <option value="dark" selected>Oscuro</option>
+                        <option value="light">Claro</option>
                     </select>
                     <p data-i18n="syssetup_accent">Color de acento:</p>
                     <select>
@@ -112,7 +124,7 @@
                     <h1 data-i18n="syssetup_user1of2">Usuario y personalidad (1/2)</h1>
                     <div class="syssetup_divider"></div>
                     <p data-i18n="syssetup_username">Nombre de usuario:</p>
-                    <input type="text" placeholder="User" id="syssetup_input_dname">
+                    <input type="text" placeholder="User" id="syssetup_input_dname" autocomplete="off">
                     <p data-i18n="syssetup_pass">Contraseña</p>
                     <input type="password" placeholder="1234" autocomplete="new-password" id="syssetup_input_pass">
                     <p id="syssetup_text_reinpass" data-i18n="syssetup_confirmpass">Confirmar contraseña</p>
@@ -160,6 +172,27 @@
                 </div>
             </div>
 
+            <div class="syssetup_screen" id="syssetup_transferfromold">
+                <div class="syssetup_container">
+                    <img class="syssetup_img" src="system/systemApps/assets/box.png" alt="Transferir">
+                    <h1 data-i18n="syssetup_draganddropfile">Arrastre su archivo de datos en el contenedor de abajo</h1>
+                    <div class="syssetup_divider"></div>
+                    <div id="syssetup_draganddropzone"></div>
+                </div>
+            </div>
+            <div class="syssetup_screen" id="syssetup_transferinprogress">
+                <div class="syssetup_container">
+                    <img class="syssetup_img" src="system/systemApps/assets/box.png" alt="Transfiriendo...">
+                    <h1 data-i18n="syssetup_almosttheretransfer">Transfiriendo...</h1>
+                    <h2 data-i18n="syssetup_wearetransfering">Estamos transfiriendo tus archivos y configurando el sistema...</h2>
+                    <div class="syssetup_divider"></div>
+                    <div style="display: flex; flex-direction: row; gap: 5px;">
+                        <img src="assets/loading.gif" alt="Cargando..." class="syssetup_smallimg">
+                        <p id="syssetup_preptext" data-i18n="syssetup_almosttheretransfer">Transfiriendo...</p>
+                    </div>
+                </div>
+            </div>
+
             <div class="syssetup_screen" id="syssetup_restart">
                 <div class="syssetup_container">
                     <img class="syssetup_img" src="system/systemApps/assets/ok.png" alt="Listo">
@@ -170,7 +203,7 @@
                         <img src="system/systemApps/assets/reset.png" alt="Listo" class="syssetup_smallimg">
                         <p id="syssetup_preptext" data-i18n="syssetup_systemneedreset">El sistema se debe reiniciar</p>
                     </div>
-                    <button class="syssetup_btn" onclick="window.location.href = 'index.html'" data-i18n="syssetup_restart">Reiniciar</button>
+                    <button class="syssetup_btn" onclick="syssetupRestartWithFadeout()" data-i18n="syssetup_restart">Reiniciar</button>
                 </div>
             </div>
 
@@ -184,7 +217,7 @@
                         <img src="system/systemApps/assets/reset.png" alt="Listo" class="syssetup_smallimg">
                         <p id="syssetup_preptext" data-i18n="syssetup_systemneedreset">El sistema se debe reiniciar</p>
                     </div>
-                    <button class="syssetup_btn" onclick="window.location.href = 'index.html'" data-i18n="syssetup_restart">Reiniciar</button>
+                    <button class="syssetup_btn" onclick="syssetupRestartWithFadeout()" data-i18n="syssetup_restart">Reiniciar</button>
                 </div>
             </div>
         </div>

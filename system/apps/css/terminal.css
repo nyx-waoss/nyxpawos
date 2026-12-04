@@ -1,4 +1,21 @@
 /*Terminal*/
+#win_terminal {
+    background-color: rgba(0, 0, 0, 0.656);
+}
+#win_terminal * {
+    color: white;
+}
+#win_terminal .grab {
+    background-color: rgba(0, 0, 0, 0.288);
+    color: white;
+}
+#win_terminal .grab .grab-btn {
+    background-color: rgba(0, 0, 0, 0.372);
+}
+#win_terminal .grab .grab-btn:hover {
+    background-color: rgba(107, 107, 107, 0.425);
+}
+
 .content_terminal {
     font-family: 'JetBrains Mono', monospace;
     font-size: 12px;

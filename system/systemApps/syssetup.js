@@ -13,6 +13,7 @@ const syssetupInputPass = document.getElementById('syssetup_input_pass');
 const syssetupInputReinpass = document.getElementById('syssetup_input_reinpass');
 const syssetupTextReinpass = document.getElementById('syssetup_text_reinpass');
 const syssetupLanguageSelect = document.getElementById('syssetup_languageSelectionSel');
+const syssetupThemeSelect = document.getElementById('syssetup_themeselect');
 
 const syssetupUserPrivacyPreferences = [];
 
@@ -187,7 +188,7 @@ async function startSystemConfig() {
 }
 
 function showSyssetupScr(screen) {
-    if (!navigator.onLine && (screen !== 'prepare' || screen !== 'restart')) {
+    if ((!navigator.onLine && (screen !== 'prepare' || screen !== 'restart')) || screen === 'throwerror') {
         const screenEl = document.getElementById('syssetup_error');
         const oldScreenEl = document.getElementById('syssetup_' + currentScreen);
         const allScreenDivs = document.querySelectorAll('.syssetup_screen');
@@ -215,11 +216,112 @@ function showSyssetupScr(screen) {
     if (currentScreen === 'prepare') {
         startSystemConfig();
     }
+    if (currentScreen === 'transferfromold') {
+        transfermgr_setupImportZone(document.getElementById('syssetup_draganddropzone'));
+    }
 }
 
+function syssetup_checkForTransferType() {
+    const selectTransferType = document.getElementById('syssetup_transfertype').value;
+    if (selectTransferType == 'asnew') {
+        showSyssetupScr('styles');
+    } else if (selectTransferType == 'dotrans') {
+        showSyssetupScr('transferfromold');
+    } else {
+        showSyssetupScr('throwerror');
+    }
+}
+
+function transfermgr_setupImportZone(dropZoneElement) {
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = ".ndat";
+    input.style.display = "none";
+    document.body.appendChild(input);
+
+    dropZoneElement.addEventListener("click", () => input.click());
+
+    input.addEventListener("change", async () => {
+        const file = input.files[0];
+        if (!file) return;
+        try {
+            await transfermgr_importAllData(file);
+        } catch(e) {
+            console.error(e);
+            showSyssetupScr('throwerror');
+        }
+        setTimeout(()=>{
+            showSyssetupScr('restart');
+        },2000)
+        input.value = "";
+    });
 
 
+    dropZoneElement.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        dropZoneElement.classList.add("drag-over");
+    });
 
+    dropZoneElement.addEventListener("dragleave", () => {
+        dropZoneElement.classList.remove("drag-over");
+    });
+
+    dropZoneElement.addEventListener("drop", async (e) => {
+        e.preventDefault();
+        showSyssetupScr('transferinprogress');
+        dropZoneElement.classList.remove("drag-over");
+
+        const file = e.dataTransfer.files[0];
+        if (!file) return;
+        try {
+            await transfermgr_importAllData(file);
+        } catch(e) {
+            console.error(e);
+            showSyssetupScr('throwerror');
+        }
+        setTimeout(()=>{
+            showSyssetupScr('restart');
+        },2000)
+    });
+}
+
+function syssetupRestartWithFadeout() {
+    document.documentElement.style.setProperty('--wallpaper', 'black');
+    document.body.style.transition = 'opacity 0.5s ease';
+    document.body.style.opacity = '0';
+
+    const music = window._setupBgMusic;
+
+    if (!music || music.paused) {
+        setTimeout(() => {
+            window.location.href = 'index.html';
+        }, 600);
+        return;
+    }
+
+    setTimeout(() => {
+        fadeOutVolumeThenRedirect(music, 3000);
+    }, 600);
+}
+
+function fadeOutVolumeThenRedirect(audio, duration) {
+    const startVolume = audio.volume;
+    const steps = 40;
+    const stepTime = duration / steps;
+    let currentStep = 0;
+
+    const fadeInterval = setInterval(() => {
+        currentStep++;
+        audio.volume = Math.max(0, startVolume * (1 - currentStep / steps));
+
+        if (currentStep >= steps || audio.volume <= 0.001) {
+            clearInterval(fadeInterval);
+            audio.volume = 0;
+            audio.pause();
+            window.location.href = 'index.html';
+        }
+    }, stepTime);
+}
 
 //Codigo arriba ⬆️⬆️
 
@@ -231,6 +333,11 @@ function init_syssetup() {
     });
 
     syssetupLanguageSelect.value = String(SysVar.currentlang);
+
+    syssetupThemeSelect.addEventListener('change', () => {
+        SysVar.currenttheme = themeuserSel.value;
+        initSysTheme();
+    });
 }
 
 function cleanup_syssetup() {

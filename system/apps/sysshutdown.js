@@ -1,12 +1,11 @@
 console.log('Current: apps/sysshutdown.js');
-//METADATA (opcional)
-/*window.AppMetadata = window.AppMetadata || {};
-window.AppMetadata.appname = {
-    displayName: 'App Name',
-    icon: 'assets/apps/custom-icon.png',
+window.AppMetadata = window.AppMetadata || {};
+window.AppMetadata.sysshutdown = {
+    displayName: 'Shutdown System',
+    icon: 'assets/nekiri.png',
     version: '1.0.0',
-    author: 'Author'
-};*/
+    author: 'Nyx_Waoss'
+};
 
 //Codigo aqui:
 

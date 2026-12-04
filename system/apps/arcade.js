@@ -7,12 +7,19 @@ window.AppMetadata.arcade = {
     author: 'Nyx_Waoss'
 };
 
-const iframe = document.getElementById('arcadeiframe');
+const arcade_iframe = document.getElementById('arcadeiframe');
+
+function init_arcade(){
+    SysVar.preventSleepScreen = true;
+    arcade_iframe.src = 'arcade.html';
+}
 
 function cleanup_arcade() {
     console.log('Cleaning arcade...');
     
-    iframe.src = 'arcade.html';
+    arcade_iframe.src = 'arcade.html';
+
+    SysVar.preventSleepScreen = false;
 }
 
 window.scriptReady('arcade');

@@ -31,7 +31,8 @@ const customSizes = {
     nyxpawslides: { width: '940px', height: '600px'},
     sysshutdown: { width: '360px', height: '540px'},
     safefilesmanager: { width: '435px', height: '390px'},
-    startupapps: { width: '435px', height: '390px'}
+    startupapps: { width: '435px', height: '390px'},
+    arcade: { width: '1270px', height: '630px'}
 };
 
 // Estas son las excepciones para apps que no siguen el patron (mas o menos xD)
@@ -45,7 +46,7 @@ const closeExceptions = { //esto es lo mismo q lo de arriba pero pal boton de ce
 const defaultSize = { width: '700px', height: '480px' };
 
 function initWindowManager() {
-    const triggers = document.querySelectorAll('[id^="appbar-"], [id^="appcenter-"]');
+    const triggers = document.querySelectorAll('.appbar-app, [id^="appcenter-"]');
     
     triggers.forEach(trigger => {
         trigger.addEventListener('click', () => {
@@ -124,11 +125,24 @@ function setupCloseButtons() {
 }
 
 async function minimizeWindow(win) {
+    win.classList.add('minimizing');
+    void win.offsetHeight;
+
+    requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+            win.dataset.minimized = 'true';
+            win.classList.add('minimized');
+        });
+    });
+
+    win.addEventListener('transitionend', (e) => {
+        if (e.propertyName !== 'opacity') return;
+        win.classList.remove('minimizing');
+    }, { once: true });
+
     const appNameMap = {'config':'settings'};
     const raw = win.id.replace('win_', '');
     const appName = appNameMap[raw] || raw;
-    win.dataset.minimized = 'true';
-    win.classList.add('hidden');
 
     const appObj = SysVar.appBarIcons.find(a => a.app === appName);
     if (appObj) {
@@ -150,8 +164,20 @@ function restoreWindow(winOrId) {
 
     if (!win) return;
 
-    win.classList.remove('hidden');
-    win.dataset.minimized = 'false';
+    win.classList.add('minimizing');
+    void win.offsetHeight;
+
+    requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+            win.classList.remove('minimized');
+            win.dataset.minimized = 'false';
+        });
+    });
+
+    win.addEventListener('transitionend', (e) => {
+        if (e.propertyName !== 'opacity') return;
+        win.classList.remove('minimizing');
+    }, { once: true });
 
     const raw = win.id.replace('win_', '');
     const appName = appNameMap[raw] || raw;
@@ -228,18 +254,21 @@ function initWindowBehavior(win) {
 
         const maximizeBtn = document.createElement('button');
         maximizeBtn.className = 'grab-btn';
-        maximizeBtn.textContent = '□';
+        //maximizeBtn.textContent = '□';
+        maximizeBtn.innerHTML = "<img alt='maximize icon' src='/assets/window_ico/maximize.svg'>";
 
         const minimizeBtn = document.createElement('button');
         minimizeBtn.className = 'grab-btn';
-        minimizeBtn.textContent = '_';
+        //minimizeBtn.textContent = '_';
+        minimizeBtn.innerHTML = '<i class="fi fi-rr-window-minimize"></i>';
 
         maximizeBtn.addEventListener('click', () => {
             if (SysVar.windowManager0 || !SysVar.sysRunningServices.some(item => item.id === 'windowmanager.srv')) {
                 win.classList.add('win-animating');
                 if (win.classList.contains('win-max')) {
                     win.classList.remove('win-max');
-                    maximizeBtn.textContent = '□';
+                    //maximizeBtn.textContent = '□';
+                    maximizeBtn.innerHTML = "<img alt='maximize icon' src='/assets/window_ico/maximize.svg'>";
 
                     win.style.width = savedWidth;
                     win.style.height = savedHeight;
@@ -266,7 +295,8 @@ function initWindowBehavior(win) {
                     win.style.width = targetWidth + 'px';
                     win.style.height = targetHeight + 'px';
                     win.classList.add('win-max');
-                    maximizeBtn.textContent = '❐';
+                    //maximizeBtn.textContent = '❐';
+                    maximizeBtn.innerHTML = "<img alt='restore icon' src='/assets/window_ico/restore.svg'>";
                     hideTopBar();
                 }
 
@@ -300,7 +330,9 @@ function initWindowBehavior(win) {
 
     win.addEventListener('mousedown', () => {
         win.style.zIndex = ++topZ;
-        document.querySelectorAll('.window').forEach(w => w.classList.remove('win-focused'));
+        document.querySelectorAll('.window').forEach(w => {
+            w.classList.remove('win-focused');
+        });
         win.classList.add('win-focused');
         updateTopBarProgram(win);
     });

@@ -13,7 +13,7 @@
 }
 
 #nkbrief_sidebar {
-    width: 160px;
+    width: 180px;
     height: 100%;
 
     display: flex;
@@ -21,22 +21,25 @@
     gap: 4px;
     align-items: center;
 
+    background: rgba(255, 255, 255, 0.3);
+    background: linear-gradient(0deg,rgba(255, 255, 255, 0.3) 0%, rgba(174, 174, 174, 0.3) 80%);
+    border: 1px solid rgba(255, 255, 255, 0.5);
     backdrop-filter: blur(6px);
+    border-radius: 12px;
+    padding: 8px;
+    box-sizing: border-box;
 }
 
-.nkbrief_card_btn:active {
-    background: transparent;
-}
 
 .nkbrief_sidebar_btn {
-    background: rgba(255, 255, 255, 0.2);
+    background: transparent;
     border: none;
-    border-radius: 999em;
+    border-radius: 8px;
     height: 30px;
     width: 100%;
 }
 .nkbrief_sidebar_btn:hover {
-    background: rgba(255, 255, 255, 0.3);
+    background: rgba(0, 0, 0, 0.1);
 }
 .nkbrief_sidebar_btn:active {
     background: transparent;
@@ -51,10 +54,8 @@
         rgba(0, 0, 0, 0.1) 60%,
         transparent 100%
     );
-    backdrop-filter: blur(2px);
     flex: 1;
     padding: 0;
-    border-radius: 8px;
 }
 
 .nkbrief_page {
@@ -66,7 +67,6 @@
 #nkbrief_page_home {
     display: flex;
     flex-direction: column;
-    gap: 8px;
     align-items: center;
 }
 
@@ -79,8 +79,9 @@
 
 .nkbrief_page_home_card {
     background-color: rgba(255, 255, 255, 0.3);
-    border: 1px solid rgba(255, 255, 255, 0.6);
-    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    backdrop-filter: blur(6px);
+    border-radius: 14px;
 
     display: flex;
     flex-direction: column;
@@ -89,15 +90,16 @@
     justify-content: center;
     padding: 4px;
 
-    height: 200px;
+    height: 220px;
     width: 330px;
 
     text-align: center;
 }
 
 .nkbrief_page_home_card p {
-    text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.4);
-    margin: 0;
+    text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.06);
+    margin: 0 !important;
+    padding: 0;
 }
 
 .nkbrief_card_btn {
@@ -132,12 +134,15 @@
     align-items: center;
     text-align: center;
     padding: 8px;
+    box-sizing: border-box;
 }
 
 .nkbrief_page_usage_card {
     width: 100%;
     height: 62px;
-    background-color: rgba(255, 255, 255, 0.5);
+    background-color: rgba(255, 255, 255, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    backdrop-filter: blur(6px);
     border-radius: 8px;
 
     display: flex;
@@ -170,14 +175,14 @@
     font-size: 16px;
     font-family: 'Outfit', sans-serif;
     margin: 1px;
-    text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.3);
+    text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.06);
 }
 
 .nkbrief_page_usage_card_content_apptimeuse {
     font-size: 14px;
     font-family: 'Outfit', sans-serif;
     margin: 1px;
-    text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.3);
+    text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.06);
 }
 
 
@@ -193,7 +198,7 @@
 
 #nkbrief_page_weather p {
     margin: 0;
-    text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.3);
+    text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.06);
 }
 
 #nkbrief_page_weather_place {
@@ -229,8 +234,9 @@
 
 .nkbrief_page_news_card {
     background-color: rgba(255, 255, 255, 0.3);
-    border: 1px solid rgba(255, 255, 255, 0.6);
-    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    backdrop-filter: blur(6px);
+    border-radius: 14px;
 
     display: flex;
     flex-direction: column;
@@ -239,7 +245,7 @@
     justify-content: center;
     padding: 4px;
 
-    height: 220px;
+    height: 240px;
     width: 330px;
 
     text-align: center;
@@ -248,12 +254,12 @@
 
 .nkbrief_page_news_card_title {
     font-size: 18px;
-    text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.4);
+    text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.08);
     margin: 0;
 }
 
 .nkbrief_page_news_card_info {
     font-size: 12px;
-    text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.4);
+    text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.08);
     margin: 0;
 }

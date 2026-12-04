@@ -48,6 +48,10 @@ function toyboxFXSet() {
 
         if (toyboxBlurLevelSelect === '0') {
             sysBlurSetto(0);
+        } else if (toyboxBlurLevelSelect === '10') {
+            sysBlurSetto(0.1);
+        } else if (toyboxBlurLevelSelect === '25') {
+            sysBlurSetto(0.25);
         } else if (toyboxBlurLevelSelect === '50') {
             sysBlurSetto(0.5);
         } else if (toyboxBlurLevelSelect === '100') {

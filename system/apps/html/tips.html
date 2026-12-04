@@ -1,0 +1,122 @@
+    <div class="window hidden" id="win_tips">
+        <div class="grab">
+            <span class="grab-title" data-i18n="wintitl_tips">❔  Ayuda</span>
+            <button class="grab-btn" id="btn_tips">X</button>
+        </div>
+
+        <div class="win_content content_tips">
+            <div class="tips_sidebar">
+                <span>Tips [BETA]</span>
+                <button onclick="tips_gotoPage('home')">Inicio</button>
+                <div class="divider"></div>
+                <span>Sugerencias</span>
+                <button onclick="tips_gotoPage('loginhelp')">Inicio de sesion</button>
+                <button onclick="tips_gotoPage('transferdata')">Transferencia de datos</button>
+                <button onclick="tips_gotoPage('createdocs')">Crear documentos</button>
+            </div>
+            <div class="tips_mainpages">
+                <div class="tips_page hidden" id="tips_page_pagenotfound">
+                    <h2>Error</h2>
+                    <h4>No se encontro la pagina</h4>
+                </div>
+
+                <div class="tips_page hidden" id="tips_page_home">
+                    <h2>Necesitas ayuda?</h2>
+                    <input type="text" autocomplete="off" placeholder="Buscar...">
+                    <div class="recom_wrapper">
+                        <button onclick="tips_gotoPage('loginhelp')">
+                            <img alt="Icono" src="system/systemApps/assets/user.png">
+                            <span>Inicio de sesion</span>
+                        </button>
+                        <button onclick="tips_gotoPage('transferdata')">
+                            <img alt="Icono" src="system/systemApps/assets/box.png">
+                            <span>Transferencia de datos</span>
+                        </button>
+                        <button onclick="tips_gotoPage('createdocs')">
+                            <img alt="Icono" src="assets/apps/nyxpawdocs/3.png">
+                            <span>Crear documentos</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="tips_page hidden" id="tips_page_loginhelp">
+                    <h2>Solucion de problemas al iniciar sesion:</h2>
+                    <h4>Olvide mi contraseña</h4>
+                    <p>Si no recuerdas tu contraseña intenta lo siguiente:</p>
+                    <ul>
+                        <li>Haz <a href="#" onclick="showAlertBox('Error','No se puede restablecer tu contraseña, intentalo mas tarde.',{as_win:true,icon:'⚠️'}); return false;">clic aqui para restablecer tu contraseña</a>.</li>
+                        <li>Verifica si estas ingresando tu contraseña correctamente (Mayusculas, Minusculas, Espacios).</li>
+                        <li>Intenta iniciar sesion mas tarde, el sistema puede estar en una actualizacion.</li>
+                        <li>Investiga si otras personas tienen el mismo problema.</li>
+                    </ul>
+
+                    <div class="tips_horizontaldiv"></div>
+
+                    <h4>Error interno del sistema</h4>
+                    <p>Si aparece un error al intentar iniciar sesion:</p>
+                    <ul>
+                        <li>Reinicia el sistema y vuelve a intentarlo.</li>
+                        <li>Presiona ctrl + shift + R para borrar la caché.</li>
+                        <li>Cierra y vuelve a abrir el navegador.</li>
+                        <li>Actualiza el sistema desde el launcher.</li>
+                    </ul>
+
+                    <div class="tips_horizontaldiv"></div>
+
+                    <h4>Problemas de conexion</h4>
+                    <p>Si el sistema no carga o dura demaciado:</p>
+                    <ul>
+                        <li>Actualiza el sistema desde el launcher.</li>
+                        <li>Verifica tu conexion a internet.</li>
+                        <li>Intenta conectarte a otra red.</li>
+                        <li>Desactiva cualquier VPN o extenciones que puedan modificar la conexion.</li>
+                    </ul>
+
+                    <div class="tips_horizontaldiv"></div>
+
+                    <h4>Cuenta bloqueada o deshabilitada</h4>
+                    <p>Si el sistema indica que tu cuenta no esta disponible:</p>
+                    <ul>
+                        <li>Espera unos minutos e intentalo de nuevo.</li>
+                        <li>Investiga si otras personas tienen el mismo problema</li>
+                        <li>Intenta <a href="#" onclick="showAlertBox('Error','No se puede restablecer tu contraseña, intentalo mas tarde.',{as_win:true,icon:'⚠️'}); return false;">restablecer tu contraseña</a>.</li>
+                        <li>Actualiza el sistema desde el launcher</li>
+                    </ul>
+
+                    <div class="tips_horizontaldiv"></div>
+
+                    <p>Si el problema continúa, por favor contacte a soporte técnico y proporcione detalles sobre el error.</p>
+                </div>
+
+                <div class="tips_page hidden" id="tips_page_transferdata">
+                    <h2>Transferir sus datos a un nuevo dispositivo con NyxPawOS</h2>
+                    <h4>Transferir a un nuevo dispositivo</h4>
+                    <p>Para transferir sus datos de este dispositivo a uno nuevo:</p>
+                    <ul>
+                        <li>Ejecuta <a href="#" onclick="sysExecApp('transferdata'); return false;">el programa de transferencia de datos</a>, sigue los datos, y guarda el archivo.</li>
+                        <li>Transfiera el archivo de datos al nuevo dispositivo.</li>
+                        <li>Encienda el nuevo dispositivo y seleccione la opcion "Transferir datos de un dispositivo NyxPaw anterior".</li>
+                        <li>Arrastre su archivo de datos a el contenedor</li>
+                    </ul>
+                </div>
+
+                <div class="tips_page hidden" id="tips_page_createdocs">
+                    <h2>Crea documentos usando NyxPaw Workspace</h2>
+                    <h4>NyxPaw Workspace le permite crear documentos, presentaciones, hojas de calculo, o incluso cuadernos inteligentes potenciados por Nekiri AI</h4>
+                    <p>Para crear un documento:</p>
+                    <ul>
+                        <li>Ejecuta <a href="#" onclick="sysExecApp('nyxpawworkspace'); return false;">NyxPaw Workspace</a> y busca NyxPaw Docs en la lista.</li>
+                        <li>El programa de documentos se ejecutara, ahora puede guardarlo en sus documentos.</li>
+                    </ul>
+                    <p>Para abrir el programa directamente:</p>
+                    <ul>
+                        <li>Ejecuta <a href="#" onclick="sysExecApp('nyxpawdocs'); return false;">NyxPaw Docs</a> y ahorrate el paso de abrir NyxPaw Workspace primero.</li>
+                        <li>El programa de documentos ya esta abierto y puede empezar a escribir, ahora puede guardarlo en sus documentos.</li>
+                    </ul>
+                </div>
+            </div>
+
+            
+        </div>
+        <div class="resize-handle"></div>
+    </div>

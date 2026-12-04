@@ -13,6 +13,9 @@ window.SysVar = window.SysVar || {};
 let devModeCheckbox = null;
 let userPermlevelSel = null;
 let langSelect = null;
+let themeuserSel = null;
+let accentcolorSel = null;
+let accentcolorInput = null;
 
 
 /*devModeCheckbox.addEventListener('change', () => {
@@ -37,10 +40,6 @@ window.openSettingsTab = function(tabId) {
 
 function _openSettingsTabInternal(tabId) {
     const win = document.getElementById("win_config");
-    win.style.height = "480px";
-    win.style.width = "700px";
-    win.classList.remove("hidden");
-    win.style.zIndex = ++topZ;
 
     win.querySelectorAll(".tab, .tab-content")
         .forEach(el => el.classList.remove("active"));
@@ -74,6 +73,21 @@ async function promptcustomwallpaper() {
     }
 }
 
+async function settings_openSafeFiles() {
+    const gotUACPerm = await requestUACPerm();
+    if (gotUACPerm.success) {
+        sysExecApp('safefilesmanager');
+    } else {
+        if (gotUACPerm.reason === 'wrongpass') {
+            showAlertBox("Error","La contraseña ingresada es incorrecta",{as_win:false,icon:'❌️'});
+        } else if (gotUACPerm.reason === 'opcancel') {
+            return;
+        } else if (gotUACPerm.reason === 'userdoesnotexist') {
+            showAlertBox("Error","El usuario para autenticar no existe",{as_win:false,icon:'❌️'});
+        }
+    }
+}
+
 
 
 
@@ -97,7 +111,28 @@ function init_settings() {
     devModeCheckbox = document.getElementById('devmodecheckbox');
     userPermlevelSel = document.getElementById('settings_permlevel_select');
     langSelect = document.getElementById('languageSelectionSel');
+    themeuserSel = document.getElementById('settings_themeselect');
+    accentcolorSel = document.getElementById('settings_theme_accentcolor');
+    accentcolorInput = document.getElementById('settings_theme_customcolor');
 
+    accentcolorSel.addEventListener('change', () => {
+        changeUserAccentColor(SysVar.currentuser.user, accentcolorSel.value);
+        accentcolorInput.value = accentcolorSel.value;
+    });
+    accentcolorInput.addEventListener('change', () => {
+        const hex = accentcolorInput.value;
+        const r = parseInt(hex.slice(1,3), 16);
+        const g = parseInt(hex.slice(3,5), 16);
+        const b = parseInt(hex.slice(5,7), 16);
+        const rgb = `rgb(${r}, ${g}, ${b})`;
+        changeUserAccentColor(SysVar.currentuser.user, rgb);
+        accentcolorSel.value = rgb;
+    });
+
+    themeuserSel.addEventListener('change', () => {
+        SysVar.currenttheme = themeuserSel.value;
+        initSysTheme();
+    });
     userPermlevelSel.addEventListener('change', () => {
         if (SysVar.currentuser.user === 'user') {
             if (userPermlevelSel.value === 'user') {
@@ -123,7 +158,9 @@ function init_settings() {
     });
 
     langSelect.value = String(SysVar.currentlang);
+    themeuserSel.value = String(SysVar.currenttheme);
     devModeCheckbox.checked = !!SysVar.devMode;
+    accentcolorSel.value = SysVar.currentuser.accentColor;
 
     userPermlevelSel.value = SysVar.currentuser.permissions;
     updateProfileInfo();

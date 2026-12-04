@@ -19,8 +19,7 @@ const vsciframe = document.getElementById('vscodeiframe');
 
 function init_vscode() {
     console.log('Initiating vscode...');
-    //vsciframe.src = "https://www.vscode.dev";
-    vsciframe.src = "system_appload.html?img=assets/apps/vscode.png&avl=0";
+    vsciframe.src = "https://github1s.com/nyx-waoss/nyxpawos";
 }
 
 function cleanup_vscode() {

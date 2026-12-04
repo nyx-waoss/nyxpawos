@@ -1,3 +1,4 @@
+/*layout.css*/
 :root {
     --blur-multiplier: 1;
 
@@ -5,6 +6,8 @@
     --btn-primary-hover: rgb(54, 168, 255);
     --btn-primary-active: rgb(0, 126, 222);
 
+    --btn-alt-primary-base: rgba(106, 173, 255, 0.5);
+    --btn-alt-primary-border: rgba(88, 163, 255, 0.8);
     
     --sysbar-base: rgba(0, 0, 0, 0.288);
     --sysbar-second: #0000007b;
@@ -21,7 +24,7 @@
     --win-grab-btn: rgba(0, 0, 0, 0.372);
     --win-grab-btn-hover: rgba(107, 107, 107, 0.425);
 
-    --win-bg: rgba(0, 0, 0, 0.656);
+    --win-bg: rgb(31, 31, 31);
     --win-second: rgba(0, 0, 0, 0.438);
     --win-text: rgb(255, 255, 255);
     
@@ -41,6 +44,10 @@
     --file-btn-active: rgba(255, 255, 255, 0.08);
     --file-btn-selected: rgba(0, 78, 138, 0.419);
     --file-btn-border: rgba(0, 0, 0, 0.5);
+
+    --icon-filter: brightness(0) invert(1);
+
+    --current-accent-color: rgb(0, 145, 255);
     
 
     /*
@@ -153,22 +160,87 @@ h1, h2, h3, h4, h5, h6, span, label, p, a, img, i {
     height: 100%;
 }
 
+
+#secondary-terminal-env {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 9006;
+
+    padding-top: 20px;
+    padding-left: 20px;
+
+    background-color: black !important;
+}
+
+#secondary-terminal-env #secondaryTerminalEnv_log {
+    width: 100%;
+
+    color: white !important;
+    background: transparent !important;
+    border: none;
+    font-family: monospace;
+
+    display: flex;
+    flex-direction: column;
+}
+
+#secondary-terminal-env #secondaryTerminalEnv_log span {
+    color: white !important;
+    background: transparent !important;
+}
+
+#secondary-terminal-env .datawrapper {
+    width: 100%;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+}
+#secondary-terminal-env .datawrapper .currentinf {
+    width: auto !important;
+
+    color: white !important;
+    background: transparent !important;
+    font-family: monospace;
+}
+#secondary-terminal-env .datawrapper input {
+    width: 100%;
+    flex: 1;
+
+    outline: none;
+
+    color: white !important;
+    background: transparent !important;
+    border: none;
+    font-family: monospace;
+}
+
+
+
 #bsod {
     position: fixed;
     display: flex;
     flex-direction: column;
     gap: 10px;
-    width: 100%;
-    height: 100%;
+    width: 100vw;
+    height: 100vh;
     top: 0;
     left: 0;
     z-index: 9010;
     background-color: rgb(0, 0, 0);
     align-items: center;
     justify-content: center;
-    padding-left: 40px;
     cursor: none !important;
     text-align: center;
+    animation: bsodReveal 0.4s steps(20) forwards;
+    clip-path: inset(0 0 100% 0);
+}
+@keyframes bsodReveal {
+    to { clip-path: inset(0 0 0% 0); }
 }
 
 #bsod p, #bsod h3{
@@ -196,6 +268,46 @@ h1, h2, h3, h4, h5, h6, span, label, p, a, img, i {
     background-color: white;
     cursor: none !important;
 }
+
+
+#startup_ssm {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 9001;
+
+    display: flex;
+    flex-direction: column;
+
+    background-color: rgb(0, 60, 90);
+    font-family: monospace;
+    color: white;
+
+    cursor: none !important;
+}
+
+#startup_ssm #ssm_mainlist {
+    height: 100%;
+    width: 300px;
+    padding: 0;
+    list-style: none;
+}
+
+#startup_ssm #ssm_mainlist .ssmitem {
+    padding: 4px;
+    margin: 5px 0;
+    background-color: rgba(255, 255, 255, 0.2);
+    color: white;
+    outline: none;
+}
+#startup_ssm #ssm_mainlist .ssmitem.active {
+    background-color: rgb(255, 255, 255);
+    color: black;
+}
+
+
 
 #startupscr {
     position: fixed;
@@ -282,6 +394,96 @@ h1, h2, h3, h4, h5, h6, span, label, p, a, img, i {
 
 #sys-emg-menu button:active {
     background-color: transparent;
+}
+
+/* Generic Overlay & Modal */
+.f-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 9005;
+
+    background-color: rgba(0, 0, 0, 0.4);
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s ease;
+}
+.f-overlay.showovr {
+    opacity: 1;
+    pointer-events: all;
+}
+.f-overlay.showovr .f-modal {
+    height: 400px;
+}
+
+.f-overlay .f-modal {
+    height: 10%;
+    width: 360px;
+
+    padding: 12px;
+    box-sizing: border-box;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+
+    background-color: rgb(39, 39, 39);
+
+    transition: height 0.15s ease;
+}
+
+.f-overlay .f-modal .title {
+    font-size: 16px;
+    color: white;
+}
+
+.f-overlay .f-modal .subtitle {
+    font-size: 14px;
+    color: rgb(214, 214, 214);
+}
+
+.f-overlay .f-modal i {
+    font-size: 36px;
+    width: 36px;
+    height: 36px;
+    padding: 14px;
+
+    background-color: rgba(255, 255, 255, 0.2);
+    border-radius: 50%;
+    color: white;
+}
+
+.f-overlay .f-modal .f-input {
+    height: 30px;
+    width: 100%;
+
+    background-color: white;
+    border: 1px solid black;
+}
+
+.f-overlay .f-modal .f-modal-btn-wrapper {
+    margin-top: 20px;
+    height: 30px;
+    width: 100%;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+.f-overlay .f-modal .f-modal-btn-wrapper button {
+    height: 100%;
+    width: 100%;
 }
 
 /* notis */
@@ -1038,12 +1240,19 @@ h1, h2, h3, h4, h5, h6, span, label, p, a, img, i {
     display: flex;
     align-items: center;
     padding: 0 12px;
-    background: linear-gradient(to top, rgb(0, 0, 0), rgb(0, 0, 0));
+    background: linear-gradient(to top, rgb(142, 142, 142), rgb(189, 189, 189));
     z-index: 8000;
     /*transision*/
     transition: transform 0.5s ease;
 
     box-sizing: border-box;
+}
+
+#topbar_centerinfo {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 16px;
 }
 
 #top_bar .center {
@@ -1751,6 +1960,7 @@ h1, h2, h3, h4, h5, h6, span, label, p, a, img, i {
 
 .win-focused {
     box-shadow: 0px 5px 5px rgba(0, 0, 0, 0.4) !important;
+    filter: brightness(1) !important;
 }
 
 .window {
@@ -1765,7 +1975,6 @@ h1, h2, h3, h4, h5, h6, span, label, p, a, img, i {
     will-change: transform;
     color: white;
     
-
     box-shadow: 0px 5px 5px rgba(0, 0, 0, 0.27);
     border: 1px solid rgba(255, 255, 255, 0.1);
 
@@ -1781,6 +1990,16 @@ h1, h2, h3, h4, h5, h6, span, label, p, a, img, i {
     transition: transform 0.1s ease, opacity 0.1s ease;
     opacity: 0;
     contain: layout style;
+    filter: brightness(0.9);
+}
+
+.window.frozen {
+    cursor: wait !important;
+    filter: brightness(0.5) !important;
+}
+.window.frozen * {
+    cursor: wait !important;
+    pointer-events: none;
 }
 
 .window.win-animating {
@@ -1829,6 +2048,12 @@ h1, h2, h3, h4, h5, h6, span, label, p, a, img, i {
     
     width: 20px;
     height: 20px;
+}
+
+.grab-btn img {
+    width: 100%;
+    height: 100%;
+    color: white;
 }
 
 

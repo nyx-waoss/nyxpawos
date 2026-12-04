@@ -16,7 +16,7 @@ window.AppMetadata.nyxpawstore = {
     document.getElementById(tabid).classList.remove('hidden');
 } FUNCION NO USADA*/
 window.SysVar = window.SysVar || {};
-let nyxpawstoreCurrentApp = "";
+let nyxpawstoreCurrentApp;
 let nyxpawstoreAppID = "appcenter-";
 let nyxpawstoreTranslatedApp = nyxpawstoreCurrentApp;
 
@@ -92,8 +92,7 @@ function nyxPawStoreGetApp() {
         console.log('Get App');
         SysVar.appDownloaded.push(nyxpawstoreCurrentApp);
         document.getElementById(nyxpawstoreAppID).classList.remove('hidden');
-        createNotification('assets/apps/nyxpawstore.png', 'App instalada', `${nyxpawstoreCurrentApp} esta lista para usarse`, { show:true, text:"Abrir", action:"exec", data:nyxpawstoreCurrentApp });
-
+        sysTopbarActivityShow('Descargando...');
     }
 
     
@@ -101,10 +100,19 @@ function nyxPawStoreGetApp() {
     setTimeout(() => {
         if (SysVar.appDownloaded.includes(nyxpawstoreCurrentApp)) {
             nyxpawstoreGetBtn.textContent = "Delete";
+            createNotification('assets/apps/nyxpawstore.png', 'App instalada', `${nyxpawstoreCurrentApp} esta lista para usarse`, { show:true, text:"Abrir", action:"exec", data:nyxpawstoreCurrentApp });
         } else {
             nyxpawstoreGetBtn.textContent = "Descargar";
         }
-    }, 700);
+        sysTopbarActivityHide();
+    }, 1100);
+}
+
+function init_nyxpawstore() {
+    nyxpawstoreCurrentApp = '';
+}
+function cleanup_nyxpawstore() {
+    nyxpawstoreCurrentApp = null;
 }
 
 window.scriptReady('nyxpawstore');

@@ -12,7 +12,7 @@ if (navigatorConnectionLevel) {
     const navConnSpeed = navigatorConnectionLevel.effectiveType;
 
     if (navConnSpeed === "slow-2g" || navConnSpeed === "2g") {
-        console.warn("Warn: Slow internet");
+        console.warn("[Warn] Slow internet");
     }
 }
 
@@ -24,15 +24,17 @@ const ScriptLoader = {
     
     config: [
         // Core
-        { path: 'system/sys.js', critical: true, timeout: 15000 },
+        { path: 'system/sys.js', critical: true, timeout: 16000 },
         { path: 'system/FS.js', critical: true, timeout: 25000 },
-        { path: 'system/usermanager.js', critical: true, timeout: 15000 },
-        { path: 'system/winmanager.js', critical: true, timeout: 15000 },
-        { path: 'system/programmanager.js', critical: true, timeout: 15000 },
+        { path: 'system/usermanager.js', critical: true, timeout: 16000 },
+        { path: 'system/winmanager.js', critical: true, timeout: 16000 },
+        { path: 'system/programmanager.js', critical: true, timeout: 16000 },
         { path: 'system/langmanager.js', critical: false, timeout: 15000 },
-        { path: 'system/upgradeservice.js', critical: true, timeout: 20000 },
+        { path: 'system/upgradeservice.js', critical: true, timeout: 10000 },
         { path: 'system/aiservice.js', critical: false, timeout: 20000 },
-        { path: 'system/componentsmanager.js', critical: true, timeout: 20000 },
+        { path: 'system/componentsmanager.js', critical: true, timeout: 15000 },
+        { path: 'system/commandsrv.js', critical: true, timeout: 15000 },
+        { path: 'system/theme.js', critical: false, timeout: 10000 },
         
         // Apps YA NO SE CARGAN DESDE AQUI!! AHORA ES DINAMICOOOOOO
         //Ahora se usa esto:
@@ -56,7 +58,7 @@ const ScriptLoader = {
          */
         
         // Init
-        { path: 'system/init.js', critical: true, timeout: 15000 }
+        { path: 'system/init.js', critical: true, timeout: 17000 }
     ],
     
     loadScript(scriptConfig) {
@@ -64,7 +66,7 @@ const ScriptLoader = {
             const { path, critical, timeout = this.timeout } = scriptConfig;
             const scriptName = path.split('/').pop().replace('.js', '');
             
-            console.log(`Current script to load: ${path}`);
+            console.log(`[Kernel] Current script to load: ${path}`);
             
             const script = document.createElement('script');
             script.src = path;
@@ -78,14 +80,14 @@ const ScriptLoader = {
                     clearInterval(readyCheckInterval);
                     
                     const error = `Script timeout: ${path} did not respond in ${timeout}ms`;
-                    console.error('TIMEOUT ', error);
+                    console.error('[Error] TIMEOUT ', error);
                     
                     this.failedScripts.add(scriptName);
                     
                     if (critical) {
                         reject(new Error(error));
                     } else {
-                        console.warn(`⚠️ ${scriptName} failed and is not critical but could break the system or UX`);
+                        console.warn(`[Warn] ${scriptName} failed and is not critical but could break the system or UX`);
                         resolve({ loaded: false, error });
                     }
                 }
@@ -104,15 +106,15 @@ const ScriptLoader = {
                 clearTimeout(timeoutId);
                 clearInterval(readyCheckInterval);
                 
-                const error = `Failed to load: ${path}`;
-                console.error('❌', error);
+                const error = `[Error] Failed to load: ${path}`;
+                console.error('[Error] ', error);
                 
                 this.failedScripts.add(scriptName);
                 
                 if (critical) {
                     reject(new Error(error));
                 } else {
-                    console.warn(`⚠️ ${scriptName} failed and is not critical but could break the system or UX`);
+                    console.warn(`[Warn] ${scriptName} failed and is not critical but could break the system or UX`);
                     resolve({ loaded: false, error });
                 }
             };
@@ -124,11 +126,11 @@ const ScriptLoader = {
     markReady(scriptName) {
         this.loadedScripts.add(scriptName);
         localStorage.setItem('sys_boot_heartbeat', Date.now());
-        console.log(`Ready: ${scriptName}`);
+        console.log(`[Kernel] Ready: ${scriptName}`);
     },
     
     async loadAll() {
-        console.log('Starting all scripts...\n');
+        console.log('[Kernel] Starting all scripts...\n');
         
         const results = {
             total: this.config.length,
@@ -153,7 +155,7 @@ const ScriptLoader = {
                 }
                 
             } catch (error) {
-                console.error('CRITICAL ERROR:', error.message);
+                console.error('[CRITICAL] ', error.message);
                 
                 this.showCriticalError({
                     script: scriptConfig.path,
@@ -171,7 +173,7 @@ const ScriptLoader = {
         console.log(`  Failed scripts: ${results.failed}/${results.total}`);
         
         if (results.errors.length > 0) {
-            console.log('\n⚠️ Corrupted scripts:');
+            console.log('\n[Warn] Corrupted scripts:');
             results.errors.forEach(err => {
                 console.log(`  - ${err.script}: ${err.error}`);
             });
@@ -194,9 +196,7 @@ const ScriptLoader = {
         if (typeof sysBsod === 'function') {
             const errorCode = 'X-SLF-CRT';
             const errorText = `
-Script Loading Failed ━━━ Failed Script: ${errorInfo.script} Reason: ${errorInfo.error} Loaded Scripts (${errorInfo.loadedScripts.length}): ${errorInfo.loadedScripts.map(s => `  ✅ ${s}`).join('\n')} Failed Scripts (${errorInfo.failedScripts.length}): ${errorInfo.failedScripts.map(s => `  ❌ ${s}`).join('\n')}
-
-━━━
+Script Loading Failed! Failed Script: ${errorInfo.script} Reason: ${errorInfo.error} | Loaded Scripts (${errorInfo.loadedScripts.length}): ${errorInfo.loadedScripts.map(s => `  ✅ ${s}`).join('\n')} Failed Scripts (${errorInfo.failedScripts.length}): ${errorInfo.failedScripts.map(s => `  ❌ ${s}`).join('\n')}
 
 The system cannot continue due to missing critical components.
 Please check the browser console for more details.
@@ -214,37 +214,37 @@ Press F12 to open Developer Tools.
                     background: #000;
                     color: #fff;
                     font-family: 'Courier New', monospace;
-                    padding: 40px;
+                    padding: 10px;
                     overflow: auto;
+                    font-size: 12px;
                 ">
-                    <h1 style="color: #f44336;">CRITICAL SYSTEM ERROR</h1>
-                    <h2>Script Loading Failed</h2>
-                    <p><strong>Failed Script:</strong> ${errorInfo.script}</p>
+                    <h1 style="color: #f44336;">[CRITICAL] System Failure</h1>
+                    <h2>[Error] Script Loading Failed</h2>
+                    <p><strong>[Failed Script]</strong> ${errorInfo.script}</p>
                     <p><strong>Reason:</strong> ${errorInfo.error}</p>
                     
                     <h3>Loaded Scripts (${errorInfo.loadedScripts.length}):</h3>
                     <ul>
-                        ${errorInfo.loadedScripts.map(s => `<li style="color: #4caf50;">G: ${s}</li>`).join('')}
+                        ${errorInfo.loadedScripts.map(s => `<li style="color: #d3d3d3ff;">G: ${s}</li>`).join('')}
                     </ul>
                     
                     <h3>Failed Scripts (${errorInfo.failedScripts.length}):</h3>
                     <ul>
-                        ${errorInfo.failedScripts.map(s => `<li style="color: #f44336;">B: ${s}</li>`).join('')}
+                        ${errorInfo.failedScripts.map(s => `<li style="color: #d3d3d3ff;">B: ${s}</li>`).join('')}
                     </ul>
                     
                     <p style="margin-top: 40px; color: #ff9800;">
                         The system cannot continue due to missing critical components.<br>
-                        Press F12 to open Developer Tools and check the console.
+                        Please, report this error to the NyxPawOS Team, thank you.
                     </p>
                     
                     <button onclick="location.reload()" style="
                         margin-top: 20px;
                         padding: 10px 20px;
-                        background: #2196f3;
-                        color: white;
+                        background: #ffffffff;
+                        color: black;
                         border: none;
                         border-radius: 4px;
-                        cursor: pointer;
                         font-size: 16px;
                     ">Retry system load</button>
                 </div>
@@ -257,4 +257,4 @@ window.scriptReady = function(scriptName) {
     ScriptLoader.markReady(scriptName);
 };
 
-console.log('Ready: sysLoader.js');
+console.log('[Kernel] Ready: sysLoader.js');

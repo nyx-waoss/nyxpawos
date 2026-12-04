@@ -4,6 +4,8 @@ sys.js es el archivo principal de NyxPawOS, no confundir con el maestro!! El mae
 
 */
 
+const $ = (rn) => document.getElementById(rn);
+
 const startupErrorText = document.getElementById('startupscrtext');
 const startupLoading = document.getElementById('startupscrimg');
 
@@ -71,7 +73,7 @@ function sysBsod(errorCode, errorText, type='normal') {
 
     system_crashed = true;
 
-    console.log('🔴 BSOD called:', errorCode, errorText, type);
+    console.log('[Kernel] BSOD called:', errorCode, errorText, type);
     console.trace();
     if (document.getElementById('bsod')) return;
     sysComQuitTasks();
@@ -137,9 +139,79 @@ const params = new URLSearchParams(window.location.search);
 const mode = params.get('mode');
 
 if (mode === 'safe') {
-    document.body.style.backgroundImage = "url('assets/bs.png')";
     document.documentElement.style.setProperty('--blur-multiplier', 0);
-    document.getElementById('main-style').href = 'safe.css';
+    document.getElementById('main-style').remove();
+}
+
+//SSM
+let _ssmKeydownHandler = null;
+function StartupSettingsMenu() {
+    if (!SysVar.bootFinished) {
+        SysVar.bootPaused = true;
+        SysVar._menuHeartbeatInterval = setInterval(() => {
+            localStorage.setItem('sys_boot_heartbeat', Date.now());
+        }, 1000);
+
+        $('startup_ssm').classList.remove('hidden');
+        $('startup_ssm_storageerr').classList.add('hidden');
+
+        const ssmItems = document.querySelectorAll('.ssmitem');
+        let ssmCurrentIdx = 0;
+
+        function updateSSM(idxN) {
+            ssmItems.forEach(item => item.classList.remove('active'));
+
+            ssmItems[idxN].classList.add('active');
+
+            ssmItems[idxN].focus();
+        }
+
+        _ssmKeydownHandler = function(e) {
+            if (e.key === 'ArrowDown') {
+                e.preventDefault();
+
+                ssmCurrentIdx = (ssmCurrentIdx + 1) % ssmItems.length;
+                updateSSM(ssmCurrentIdx);
+            }
+            else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+
+                ssmCurrentIdx = (ssmCurrentIdx - 1 + ssmItems.length) % ssmItems.length;
+                updateSSM(ssmCurrentIdx);
+            }
+            else if (e.key === 'Enter') {
+                e.preventDefault();
+
+                if (ssmItems[ssmCurrentIdx].textContent === 'Exit') {
+                    ExitStartupSettingsMenu();
+                    return;
+                } else if (ssmItems[ssmCurrentIdx].textContent === 'Open recovery mode') {
+                    window.location.href = 'safe/safeboot.html';
+                } else if (ssmItems[ssmCurrentIdx].textContent === 'Boot from external storage') {
+                    $('startup_ssm_storageerr').classList.remove('hidden');
+                } else if (ssmItems[ssmCurrentIdx].textContent === 'Power Off now (Dangerous)') {
+                    window.close();
+                } else {
+                    ExitStartupSettingsMenu();
+                    return;
+                }
+            }
+        }
+
+        document.addEventListener('keydown', _ssmKeydownHandler);
+    }
+}
+
+function ExitStartupSettingsMenu() {
+    SysVar.bootPaused = false;
+    clearInterval(SysVar._menuHeartbeatInterval);
+    $('startup_ssm').classList.add('hidden');
+    $('startup_ssm_storageerr').classList.add('hidden');
+
+    if (_ssmKeydownHandler) {
+        document.removeEventListener('keydown', _ssmKeydownHandler);
+        _ssmKeydownHandler = null;
+    }
 }
 
 //vars
@@ -249,11 +321,14 @@ SysVar.sessionAutoStart = [
     "session"
 ];
 SysVar.currenttheme = 'dark';//light
-SysVar.themes = {
+/*SysVar.themes = {
     dark: {
         '--btn-primary-base': 'rgb(0, 145, 255)',
         '--btn-primary-hover': 'rgb(54, 168, 255)',
         '--btn-primary-active': 'rgb(0, 126, 222)',
+
+        '--btn-alt-primary-base':'rgba(106, 173, 255, 0.5)',
+        '--btn-alt-primary-border':'rgba(88, 163, 255, 0.8)',
 
         '--sysbar-base': 'rgba(0, 0, 0, 0.288)',
         '--sysbar-second': '#0000007b',
@@ -273,6 +348,13 @@ SysVar.themes = {
         '--win-bg': 'rgba(0, 0, 0, 0.656)',
         '--win-second': 'rgba(0, 0, 0, 0.438)',
         '--win-text': 'rgb(255, 255, 255)',
+        '--win-text-second':'rgb(180, 180, 180)',
+
+        '--win-bg-static':'rgb(43, 43, 43)',
+
+        '--appcenter-el-bg': 'rgba(58, 58, 58, 0.94)',
+        '--appcenter-el-border': 'rgba(107, 107, 107, 0.94)',
+        '--appcenter-nk-hint':'rgba(32, 32, 32, 0.9)',
 
         '--uisetting-base': 'rgb(46, 46, 46)',
         '--uisetting-hover': 'rgb(62, 62, 62)',
@@ -285,12 +367,22 @@ SysVar.themes = {
         '--file-btn-hover': 'rgba(101, 101, 101, 0.66)',
         '--file-btn-active': 'rgba(45, 45, 45, 0.5)',
         '--file-btn-selected': 'rgba(0, 78, 138, 0.419)',
-        '--file-btn-border': 'rgba(0, 0, 0, 0.5)'
+        '--file-btn-border': 'rgba(0, 0, 0, 0.5)',
+        '--icon-filter':'brightness(0) invert(1)',
+
+        '--newui-elm-base':'rgba(255, 255, 255, 0.03)',
+        '--newui-elm-active':'rgba(255, 255, 255, 0.2)',
+        '--newui-elm-btn':'rgba(255, 255, 255, 0.1)',
+        '--newui-elm-border':'rgba(255, 255, 255, 0.1)',
+        '--newui-listel-hover':'rgba(255, 255, 255, 0.205)'
     },
     light: {
         '--btn-primary-base': 'rgb(0, 145, 255)',
         '--btn-primary-hover': 'rgb(54, 168, 255)',
         '--btn-primary-active': 'rgb(0, 126, 222)',
+
+        '--btn-alt-primary-base':'rgba(62, 130, 255, 0.7)',
+        '--btn-alt-primary-border':'rgba(44, 139, 255, 0.8)',
 
         '--sysbar-base': 'rgba(255, 255, 255, 0.288)',
         '--sysbar-second': '#ffffff7b',
@@ -310,6 +402,13 @@ SysVar.themes = {
         '--win-bg': 'rgba(255, 255, 255, 0.656)',
         '--win-second': 'rgba(255, 255, 255, 0.438)',
         '--win-text': 'rgb(0, 0, 0)',
+        '--win-text-second':'rgb(97, 97, 97)',
+
+        '--win-bg-static':'rgb(234, 234, 234)',
+
+        '--appcenter-el-bg': 'rgba(222, 222, 222, 0.94)',
+        '--appcenter-el-border': 'rgba(183, 183, 183, 0.94)',
+        '--appcenter-nk-hint':'rgba(218, 218, 218, 0.9)',
 
         '--uisetting-base': 'rgb(226, 226, 226)',
         '--uisetting-hover': 'rgb(203, 203, 203)',
@@ -322,13 +421,21 @@ SysVar.themes = {
         '--file-btn-hover': 'rgba(0, 0, 0, 0.35)',
         '--file-btn-active': 'rgba(0, 0, 0, 0.5)',
         '--file-btn-selected': 'rgba(0, 78, 138, 0.419)',
-        '--file-btn-border': 'rgba(0, 0, 0, 0.5)'
+        '--file-btn-border': 'rgba(0, 0, 0, 0.5)',
+        '--icon-filter':'brightness(0) invert(0)',
+
+        '--newui-elm-base':'rgba(0, 0, 0, 0.03)',
+        '--newui-elm-active':'rgba(0, 0, 0, 0.2)',
+        '--newui-elm-btn':'rgba(0, 0, 0, 0.1)',
+        '--newui-elm-border':'rgba(0, 0, 0, 0.1)',
+        '--newui-listel-hover':'rgba(0, 0, 0, 0.15)'
     }
-};
+};*/
 SysVar.currentuser = {
     user: 'system',
     dName: 'System',
-    permissions: 'system'
+    permissions: 'system',
+    accentColor: 'rgb(0, 145, 255)'
 };
 SysVar.filesQuickAccess = [
     {
@@ -384,14 +491,15 @@ SysVar.tempCurrentAppCenterName = '';
 SysVar.appsUsage = [];
 SysVar.pointerTopZ = 0;
 SysVar.currentlang = "auto";
-SysVar.userversion = "26.1";
-SysVar.maxversion = "26.1";
+SysVar.userversion = "26.2"; //modify this when updating system
+SysVar.maxversion = "26.2"; //also modify this when updating system
 SysVar.nytclient_apikey = "";
 SysVar.notebookai_notebooks = [];
 SysVar.loggedUsers = [];
 SysVar.windowsBeforeLock = {};
 SysVar.userBeforeLock = null;
 SysVar.bootFinished = false;
+SysVar.bootPaused = false;
 SysVar.sysshutdownUIAvailable = false;
 SysVar.sysRunningServices = [
     {
@@ -440,6 +548,8 @@ SysVar.userDataCollection = {
     country:"unknown",
 };
 SysVar.userPrivacyPreferences = ['location','network'];
+SysVar.doNotDisturb = false;
+SysVar.preventSleepScreen = false;
 
 
 //Servicios
@@ -522,10 +632,10 @@ async function saveDataReg() {
                 window.fs.createFile('events.data', eventsContent, '/system/general');
             }
 
-            console.log('[NyxPawOS] Config saved to /system/general/main.conf');
+            console.log('[Kernel] Config saved to /system/general/main.conf');
 
         } catch (error) {
-            console.error('Error while saving data:', error);
+            console.error('[Kernel] Error while saving data:', error);
         }
     } finally {
         _isSavingConfig = false;
@@ -676,10 +786,10 @@ function loadDataReg() {
                     }
                 }
 
-                console.log('[NyxPawOS] Config loaded from /system/general/main.conf');
+                console.log('[Kernel] Config loaded from /system/general/main.conf');
             }
         } else {
-            console.warn('loadDataReg: main.conf not found, using defaults');
+            console.warn('[Kernel] loadDataReg: main.conf not found, using defaults');
         }
 
         if (window.fs.fileExistInPath('events.data', '/system/general')) {
@@ -904,8 +1014,8 @@ function showMsgBox(title, text, okbtn_text, cancelbtn_text, options={}) {
             bgOverlay.classList.remove('hidden');
 
             msgButtonOk.onclick = () => {
-            msgBox.classList.add('hidden');
-            bgOverlay.classList.add('hidden');
+                msgBox.classList.add('hidden');
+                bgOverlay.classList.add('hidden');
                 resolve(true);
             };
 
@@ -1019,7 +1129,7 @@ function showAlertBox(title, text, options={}) {
 CONFIRMACION:
                                               ⬇ Titulo         ⬇ Pregunta                           ⬇ Texto del boton 1   ⬇ Texto del boton 2
 const confirmDeleteData = await showMsgBox("Advertencia!","Quieres borrar todos tus datos?", "Eliminar mis datos", "Cancelar",{as_win:false,icon:'⚠️'});
-    if (confirmDeleteData) {                                                                                    Mostrar como ventana ↑                 ↑ Icono
+    if (confirmDeleteData) {                                                                                    //Mostrar como ventana ↑                 ↑ Icono
         //Que hacer si se confirma y despues si quieres pon algun else o algo :D
     }
 
@@ -1056,6 +1166,78 @@ async function preguntarNombre() {//         ⬇ Titulo       ⬇ Pregunta      
 //---------------------------------------------------------------------------------------------------------------------
 
 //---------------------------------------------------------------------------------------------------------------------
+
+//UAC
+const UAC_box = $('uac-modal');
+const UAC_overlay = $('uac-ovr');
+const UAC_btn_cancel = $('uac-modal-btn-cancel');
+const UAC_btn_accept = $('uac-modal-btn-verify');
+const UAC_input_pass = $('uac-modal-pass-input');
+const UAC_user_text = $('uac-modal-username');
+
+function showUACPrompt(reqstUser = SysVar.currentuser.user) {
+    return new Promise((resolve) => {
+        UAC_input_pass.value = "";
+        UAC_user_text.textContent = reqstUser;
+
+        UAC_btn_cancel.onclick = () => {
+            UAC_overlay.classList.remove('showovr');
+            resolve({ cancelled: true });
+        };
+
+        UAC_btn_accept.onclick = () => {
+            UAC_overlay.classList.remove('showovr');
+            resolve({ cancelled: false, value: UAC_input_pass.value });
+        };
+
+        UAC_input_pass.onkeydown = (e) => {
+            if (e.key == "enter" || e.key == "Enter") {
+                UAC_btn_accept.click();
+            }
+        }
+
+        UAC_overlay.style.zIndex = topZ + 2;
+        UAC_overlay.classList.add('showovr');
+    });
+}
+
+async function requestUACPerm(reqstUser = SysVar.currentuser.user) {
+    const userData = sysUsers[reqstUser];
+
+    if (!userData) {
+        console.warn(`requestUACPerm: user "${reqstUser}" does not exist`);
+        return { success: false, reason: 'userdoesnotexist' };
+    }
+
+    const UACreqRes = await showUACPrompt(reqstUser);
+
+    if (UACreqRes.cancelled) {
+        return { success: false, reason: 'opcancel' };
+    }
+
+    const inputPassword = UACreqRes.value;
+
+    const isLegacyUser = userData.password !== undefined &&
+                         userData.passwordHash === undefined;
+
+    let passwordCorrect = false;
+
+    if (isLegacyUser) {
+        passwordCorrect = (inputPassword === userData.password);
+    } else if (userData.passwordHash !== undefined) {
+        passwordCorrect = await verifyPassword(inputPassword, userData.passwordHash, userData.passwordSalt);
+    } else {
+        passwordCorrect = (inputPassword === '' || inputPassword === undefined);
+    }
+
+    if (!passwordCorrect) {
+        return { success: false, reason: 'wrongpass' };
+    }
+
+    return { success: true, reason: 'valid' };
+}
+
+
 //Funciones del clima
 // Variables globales
 window.Weathertemp = undefined;
@@ -1125,7 +1307,7 @@ async function sysshutdown(askConfirm = true,typeshutdown='normal',extrainfo) {
         document.getElementById('brief-dropdown').classList.add('hidden');
         document.getElementById('appbar-ctxmenu').classList.add('hidden');
         
-        document.getElementById('quickview').classList.add('hidden');
+        document.getElementById('quickview').classList.add('hideqv');
         hideappcenter();
         if (SysVar.blockShutdown) {
             showAlertBox('msgbox_err_icon', 'function sysshutdown() is blocked by your administrator');
@@ -1206,7 +1388,7 @@ async function sysshutdown(askConfirm = true,typeshutdown='normal',extrainfo) {
 async function sysrestart(askConfirm = true) {
     try {
         hideappcenter();
-        document.getElementById('quickview').classList.add('hidden');
+        document.getElementById('quickview').classList.add('hideqv');
         document.getElementById('start-dropdown').classList.add('hidden');
         document.getElementById('control-dropdown').classList.add('hidden');
         document.getElementById('nekiri-dropdown').classList.add('hidden');
@@ -1386,7 +1568,30 @@ function updateNotisList(animateNewItem=false) {
                     }, 200);
                 }, 200);
             } else if (notiData.firstbtn.action === "eval") {
-                eval(String(notiData.firstbtn.data)); //Peligroso? Si. Hay una opcion mejor? Probablemente. La conozco? No. Por eso uso eval.
+                eval(String(notiData.firstbtn.data)); //Peligroso? Si. Hay una opcion mejor? Probablemente. La conozco? No, por eso uso eval.
+            } else if (notiData.firstbtn.action === "evalthendel") {
+                eval(String(notiData.firstbtn.data));
+                const refIndex = SysVar.notifications.indexOf(notiItem._notiRef);
+                notiItem.style.transition = 'transform 0.2s ease-out, opacity 0.2s ease-out';
+                notiItem.style.transform = 'translateX(120%)';
+                notiItem.style.opacity = '0';
+                setTimeout(() => {
+                    const height = notiItem.offsetHeight;
+                    notiItem.style.transition = 'height 0.2s ease-out, margin 0.2s ease-out, padding 0.2s ease-out';
+                    notiItem.style.overflow = 'hidden';
+                    notiItem.style.height = height + 'px';
+                    notiItem.offsetHeight;
+                    notiItem.style.height = '0';
+                    notiItem.style.marginTop = '0';
+                    notiItem.style.marginBottom = '0';
+                    notiItem.style.paddingTop = '0';
+                    notiItem.style.paddingBottom = '0';
+                    setTimeout(() => {
+                        if (refIndex !== -1) {SysVar.notifications.splice(refIndex, 1);}
+                        notiItem.remove();
+                        if (SysVar.notifications.length === 0) {notisList.classList.add('hidden');}
+                    }, 200);
+                }, 200);
             } else {
                 console.warn(`[Notification] ${String(notiData.firstbtn.action)} is not a valid action.`);
             }
@@ -1427,6 +1632,29 @@ function updateNotisList(animateNewItem=false) {
                 }, 200);
             } else if (notiData.secondbtn.action === "eval") {
                 eval(String(notiData.secondbtn.data)); //Peligroso: Si. Hay una opcion mejor?: Probablemente. La conozco?: No. Por eso uso eval.
+            } else if (notiData.secondbtn.action === "evalthendel") {
+                eval(String(notiData.secondbtn.data));
+                const refIndex = SysVar.notifications.indexOf(notiItem._notiRef);
+                notiItem.style.transition = 'transform 0.2s ease-out, opacity 0.2s ease-out';
+                notiItem.style.transform = 'translateX(120%)';
+                notiItem.style.opacity = '0';
+                setTimeout(() => {
+                    const height = notiItem.offsetHeight;
+                    notiItem.style.transition = 'height 0.2s ease-out, margin 0.2s ease-out, padding 0.2s ease-out';
+                    notiItem.style.overflow = 'hidden';
+                    notiItem.style.height = height + 'px';
+                    notiItem.offsetHeight;
+                    notiItem.style.height = '0';
+                    notiItem.style.marginTop = '0';
+                    notiItem.style.marginBottom = '0';
+                    notiItem.style.paddingTop = '0';
+                    notiItem.style.paddingBottom = '0';
+                    setTimeout(() => {
+                        if (refIndex !== -1) {SysVar.notifications.splice(refIndex, 1);}
+                        notiItem.remove();
+                        if (SysVar.notifications.length === 0) {notisList.classList.add('hidden');}
+                    }, 200);
+                }, 200);
             } else {
                 console.warn(`[Notification] ${String(notiData.secondbtn.action)} is not a valid action.`);
             }
@@ -1447,6 +1675,8 @@ function updateNotisList(animateNewItem=false) {
 
 function createNotification(icon='assets/nekiri.png', title='Notificacion', content='Nueva notificacion', firstbtn={ show:false, text:"Boton 1", action:"alert", data:"Boton 1 Presionado" }, secondbtn={ show:false, text:"Boton 2", action:"alert", data:"Boton 2 Presionado" }) {
     //firstbtn es algo tipo { show:false, text:"Boton 1", action:"exec", data:"notes" } <-- Ejecuta la app de notas
+    if (SysVar.doNotDisturb) return;
+
     SysVar.notifications.unshift({
         icon: icon,
         title: title,
@@ -1531,6 +1761,12 @@ function sysBlurSetto(blurlevel) {
 }
 //---------------------------------------------------------------------------------------------------------------------
 /*reloj */
+document.getElementById('timetext').addEventListener('dblclick', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    sysExecApp('calendar');
+});
 function updateTime() {
     const timeText = document.getElementById('timetext');
     if (!timeText) return;
@@ -1559,6 +1795,9 @@ function updateTime() {
 
 appsLabel = document.getElementById('app-labels');
 const appBarCtxMenu = document.getElementById('appbar-ctxmenu');
+document.getElementById('appbar-ctxmenu').addEventListener('click', (e) => {
+    e.stopPropagation();
+});
 
 const startButton = document.getElementById('topbar_button');
 const startDropdown = document.getElementById('start-dropdown');
@@ -1750,6 +1989,13 @@ function nekiriShowSmartCard(type, args1 = '', args2 = '') {
         nekiriSmartcardImg.src = 'assets/apps/browser/3.png';
         nekiriSmartcard.classList.remove('hidden');
     }
+    if (type === 'execapp') {
+        nekiriSmartcardBtn.textContent = args1;
+        nekiriButtonActionArg = args2;
+        nekiriButtonAction = 'execapp';
+        nekiriSmartcardImg.src = `assets/apps/${args2}.png`;
+        nekiriSmartcard.classList.remove('hidden');
+    }
 }
 
 async function nekiriRunBtnFunc() {
@@ -1757,6 +2003,9 @@ async function nekiriRunBtnFunc() {
         sysExecApp('browser');
         await waitUntil(() => typeof browserSetWebTo === 'function');
         browserSetWebTo(nekiriButtonActionArg);
+    }
+    if (nekiriButtonAction === 'execapp') {
+        sysExecApp(nekiriButtonActionArg);
     }
 } 
 
@@ -1989,6 +2238,53 @@ async function showDPNBriefDataUsage() {
 
 
 
+function openSecondaryTerminalEnv() {
+    const terminalEnviroment = document.createElement('div');
+    terminalEnviroment.id = 'secondary-terminal-env';
+    terminalEnviroment.innerHTML = `
+        <div id="secondaryTerminalEnv_log">
+            <span>Press CTRL + ALT + SHIFT + G to exit.</span>
+        </div>
+        <div class="datawrapper">
+            <span class="currentinf" id="secondaryTerminalEnv_cursor">user@device:~$</span>
+            <input id="secondaryTerminalEnv_input">
+        </div>
+    `;
+    terminalEnviroment.onclick = () => {
+        $('secondaryTerminalEnv_input').focus();
+    };
+    terminalEnviroment.style.zIndex = topZ + 10;
+    document.documentElement.appendChild(terminalEnviroment);
+    $('secondaryTerminalEnv_input').focus();
+    document.documentElement.style.cursor = "none";
+
+    $('secondaryTerminalEnv_cursor').textContent = sysReqFlCursor();
+    $('secondaryTerminalEnv_input').onkeyup = async (e) => {
+        if (e.key === 'Enter') {
+            const cmdRes = await sysPostCmd($('secondaryTerminalEnv_input').value, 'secondaryspace');
+
+            if (cmdRes.special === 'clear') {
+                $('secondaryTerminalEnv_log').innerHTML = '';
+            } else if (cmdRes.rawHtml) {
+                if (cmdRes.rawHtml.mode === 'add') {
+                    $('secondaryTerminalEnv_log').innerHTML += cmdRes.rawHtml.html;
+                } else if (cmdRes.rawHtml.mode === 'set') {
+                    $('secondaryTerminalEnv_log').innerHTML = cmdRes.rawHtml.html;
+                }
+            } else {
+                cmdRes.lines.forEach(line => {
+                    const p = document.createElement('span');
+                    p.textContent = line;
+                    $('secondaryTerminalEnv_log').appendChild(p);
+                });
+            }
+
+            $('secondaryTerminalEnv_input').value = '';
+            $('secondaryTerminalEnv_cursor').textContent = sysReqFlCursor();
+        }
+    };
+}
+
 //sys shortcuts
 //const sysEmgMenu = document.getElementById('sys-emg-menu');
 
@@ -2002,9 +2298,18 @@ document.addEventListener('keydown', e => {
             appcenterAskNekiri();
         }
     }
+
+    if (e.ctrlKey && e.altKey && e.shiftKey && e.code === 'KeyG' && !e.getModifierState('AltGraph')) { // G = GRAPHICAL
+        try {
+            $('secondary-terminal-env').remove();
+        } catch {}
+        document.documentElement.style.cursor = "default";
+    }
+
+    //if ((tag === 'INPUT' || tag === 'TEXTAREA' || document.activeElement.isContentEditable) && document.activeElement.id !== 'secondaryTerminalEnv_input') return;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || document.activeElement.isContentEditable) return;
 
-    if ((e.ctrlKey || e.metaKey) && e.altKey && e.shiftKey && e.key.toLowerCase() === 'm') {
+    if ((e.ctrlKey || e.metaKey) && e.altKey && e.shiftKey && e.code === 'KeyM') {
         if (!sysEmgMenuTimer) {
             sysEmgMenuTimer = setTimeout(() => {
                 //sysEmgMenu.classList.remove('hidden');
@@ -2027,6 +2332,10 @@ document.addEventListener('keydown', e => {
         }
     }
 
+    if (e.ctrlKey && e.altKey && e.shiftKey && e.code === 'KeyJ' && !e.getModifierState('AltGraph')) { // J = idk
+        openSecondaryTerminalEnv();
+    }
+
     if (e.ctrlKey && e.shiftKey && e.key.toLocaleLowerCase() === 'e') {
         e.preventDefault();
         sysShowRunDialog();
@@ -2034,7 +2343,7 @@ document.addEventListener('keydown', e => {
 
     if (e.key === 'Escape') {
         e.preventDefault();
-        document.getElementById('quickview').classList.add('hidden');
+        document.getElementById('quickview').classList.add('hideqv');
         document.getElementById('quickview_vid').classList.add('hidden');
         document.getElementById('quickview_img').classList.add('hidden');
         document.getElementById('quickview_img').classList.add('hidden');
@@ -2043,7 +2352,7 @@ document.addEventListener('keydown', e => {
     if (e.key === ' ') {
         e.preventDefault();
         
-        if (!document.getElementById('quickview').classList.contains('hidden')) {
+        if (!document.getElementById('quickview').classList.contains('hideqv')) {
             hidequickview();
             return;
         }
@@ -2112,7 +2421,37 @@ document.addEventListener('keydown', e => {
 document.addEventListener('keyup', () => {
     clearTimeout(sysEmgMenuTimer);
     sysEmgMenuTimer = null;
-})
+});
+
+
+document.addEventListener('keydown', e => {
+    if (e.repeat) return;
+
+    if (e.ctrlKey && e.altKey && e.code === 'KeyR') {
+        document.documentElement.style.pointerEvents = 'none';
+        SysVar.lockedSession = true;
+        document.querySelectorAll('script').forEach(script => script.parentNode.removeChild(script));
+    }
+    if (e.ctrlKey && e.altKey && e.code === 'KeyE') {
+        sysComQuitTasks();
+    }
+    if (e.ctrlKey && e.altKey && e.code === 'KeyI') {
+        sysComForceQuitTasks();
+    }
+    if (e.ctrlKey && e.altKey && e.code === 'KeyS') {
+        saveDataReg();
+    }
+    if (e.ctrlKey && e.altKey && e.code === 'KeyU') {
+        if (window.fs && !window.fs.fsIsReadOnly()) {
+            window.fs.fsLockWrites();
+            console.log('[Kernel] REISUB: Filesystem locked (read-only)');
+        }
+    }
+    if (e.ctrlKey && e.altKey && e.code === 'KeyB') {
+        localStorage.setItem('sys_status', 'off');
+        window.location.reload();
+    }
+});
 
 
 
@@ -2134,10 +2473,10 @@ function sysPlaySound(soundname, loop=false) {
         if (SysVar.systemSound[soundname]) {
             SysVar.systemSound[soundname].currentTime = 0;
             SysVar.systemSound[soundname].loop = loop;
-            SysVar.systemSound[soundname].play().catch(e => console.log('Failed to play system sound'));
+            SysVar.systemSound[soundname].play().catch(e => console.log('[Kernel] Failed to play system sound'));
         }
     } else {
-        console.error('Audio Service not found');
+        console.error('[Kernel] Audio Service not found');
         showAlertBox('msgbox_err', 'System Audio Service not found!', {as_win:true,icon:'❌'});
     }
 }
@@ -2232,6 +2571,13 @@ function sysComQuitTasks() {
     const loadedApps = AppManager.getLoadedApps();
     for (const appName of loadedApps) {
         AppManager.unloadApp(appName);
+    }
+}
+
+function sysComForceQuitTasks() {
+    const loadedApps = AppManager.getLoadedApps();
+    for (const appName of loadedApps) {
+        AppManager.forceUnloadApp(appName);
     }
 }
 
@@ -2366,16 +2712,27 @@ if (usedBefore) {
 async function formatSystem() {
     const confirmDeleteData = await showMsgBox("msgbox_warning_icon", "Estas a punto de borrar todos tus datos y configuraciones! Realmente quieres proceder? Tu sistema se apagara!", "Eliminar mis datos", "Cancelar");
     if (confirmDeleteData) {
-        sysComQuitTasks();
-        hideAppBar();
-        hideTopBar();
+        const gotUACPerm = await requestUACPerm();
+        if (gotUACPerm.success) {
+            sysComQuitTasks();
+            hideAppBar();
+            hideTopBar();
 
-        localStorage.clear();
-        indexedDB.deleteDatabase("NeptuneFS");
+            localStorage.clear();
+            indexedDB.deleteDatabase("NeptuneFS");
 
-        setTimeout(() => {
-            window.close();
-        }, 2000);
+            setTimeout(() => {
+                window.close();
+            }, 2000);
+        } else {
+            if (gotUACPerm.reason === 'wrongpass') {
+                showAlertBox("error","La contraseña ingresada es incorrecta",{as_win:false,icon:'❌️'});
+            } else if (gotUACPerm.reason === 'opcancel') {
+                return;
+            } else if (gotUACPerm.reason === 'userdoesnotexist') {
+                showAlertBox("error","El usuario para autenticar no existe",{as_win:false,icon:'❌️'});
+            }
+        }
     }
 }
 
@@ -2415,6 +2772,10 @@ function sysUpdateBattery(battery) {
 
         if (level < 10 && !battery.charging) {
             createNotification('assets/system/bt-none.svg', 'Batería baja', `Batería al ${level}%. Conecta tu cargador pronto.`);
+            sysTopbarActivityShow('⚠️ Batería baja', 'none', 'none', 'rgb(188, 42, 42)','white');
+            setTimeout(()=>{
+                sysTopbarActivityHide();
+            },2200);
         }
 
         if (charging) {
@@ -2962,10 +3323,10 @@ function showQuickViewWin(filetype, content) {
         console.warn('Unknown filetype on quickview: '+filetype);
         QVtext.classList.remove('hidden');
         QVtext.textContent = `${filetype} is not a valid type.`;
-        QVWindow.classList.remove('hidden');
+        QVWindow.classList.remove('hideqv');
         return;
     }
-    QVWindow.classList.remove('hidden');
+    QVWindow.classList.remove('hideqv');
     QVWindow.style.zIndex = topZ+2;
 }
 
@@ -2974,12 +3335,14 @@ function hidequickview() {
     if (QVimg.src && QVimg.src.startsWith('blob:')) {
         URL.revokeObjectURL(QVimg.src);
     }
-    document.getElementById('quickview').classList.add('hidden');
-    document.getElementById('quickview_vid').classList.add('hidden');
-    QVimg.src = '';
-    QVimg.classList.add('hidden');
-    document.getElementById('quickview_text').classList.add('hidden');
-    document.getElementById('quickview_text').textContent = '';
+    document.getElementById('quickview').classList.add('hideqv');
+    setTimeout(()=>{
+        document.getElementById('quickview_vid').classList.add('hidden');
+        QVimg.src = '';
+        QVimg.classList.add('hidden');
+        document.getElementById('quickview_text').classList.add('hidden');
+        document.getElementById('quickview_text').textContent = '';
+    },210);
 }
 
 async function requestAddAppBar(apptoaddname) {
@@ -3049,9 +3412,11 @@ document.addEventListener('fullscreenchange', () => {
     }
 });
 
-function loginscrHelpDialog() {
+async function loginscrHelpDialog() {
     SysVar.lockedSession = false;
-    sysExecApp('loginhelp');
+    sysExecApp('tips');
+    await waitUntil(() => typeof tipsSetPageTo === 'function');
+    tipsSetPageTo('loginhelp');
     setTimeout(() => {
         SysVar.lockedSession = true;
     },400)
@@ -3085,7 +3450,7 @@ function sysResetInactivityBrightness() {
 }
 
 function sysLowerBrightness() {
-    _brightnessOverlay.style.opacity = '0.4';
+    _brightnessOverlay.style.opacity = '0.77';
 }
 
 function sysResetInactivityTimer() {
@@ -3095,12 +3460,16 @@ function sysResetInactivityTimer() {
     sysResetInactivityBrightness();
 
     systemInactiveTime = setTimeout(() => {
-        sysLowerBrightness();
+        if (!SysVar.preventSleepScreen) {
+            console.log(SysVar.preventSleepScreen);
 
-        systemInactiveExtra = setTimeout(() => {
-            syslockscr();
-            sysResetInactivityBrightness();
-        }, 10000);
+            sysLowerBrightness();
+
+            systemInactiveExtra = setTimeout(() => {
+                syslockscr();
+                sysResetInactivityBrightness();
+            }, 10000);
+        }
     }, 60000);
 }
 
@@ -3143,7 +3512,7 @@ function watchBootHeartbeat() {
     
     if (silence > 6000) {
         sysBsod('','','booting');
-        new Audio("../assets/crash.mp3").play();
+        //new Audio("../assets/crash.mp3").play();
     }
 }
 
@@ -3158,9 +3527,9 @@ document.addEventListener("keydown", (e) => {
     if (e.shiftKey) {
         e.preventDefault();
         if (!SysVar.bootFinished) {
-            console.log("Crashed by user command");
+            console.log("[Kernel] Crashed by user command");
             sysBsod('','','booting');
-            new Audio("../assets/crash.mp3").play();
+            //new Audio("../assets/crash.mp3").play();
         }
     }
   }
@@ -3174,8 +3543,51 @@ let systemHalted = false;
 function emergencyStop(reason) {
     if (systemHalted) return;
     systemHalted = true;
+
+    const _origRAF = requestAnimationFrame;
+
+    document.querySelectorAll('*').forEach(el => {
+        const cs = getComputedStyle(el);
+        if (cs.animationName !== 'none') {
+            el.style.animationPlayState = 'paused';
+        }
+        el.getAnimations({subtree:false}).forEach(anim => anim.pause());
+    });
+
+    document.querySelectorAll('iframe').forEach(iframe => {
+        try {
+            iframe.contentWindow.postMessage({ action: 'freeze' }, '*');
+        } catch(e) {}
+        iframe.style.pointerEvents = 'none';
+        const freezeOverlay = document.createElement('div');
+        freezeOverlay.style.cssText = `
+            position:absolute; inset:0; background:transparent;
+            z-index:9999; pointer-events:all;
+        `;
+        freezeOverlay.className = 'iframe-freeze-overlay';
+        if (iframe.parentElement) {
+            iframe.parentElement.style.position = iframe.parentElement.style.position || 'relative';
+            iframe.parentElement.appendChild(freezeOverlay);
+        }
+    });
+
     sysBsod('','Crash Detected: '+reason+' | Please Restart System Manually');
-    console.log("🛑 SYSTEM STOPPED: "+reason);
+    console.log("[Kernel] SYSTEM STOPPED: "+reason);
+
+    document.querySelectorAll('audio, video').forEach(media => {
+        if (!media.paused) {
+            const stuckTime = media.currentTime;
+            media.loop = true;
+
+            const glitchTick = () => {
+                if (!systemHalted) return;
+                media.currentTime = stuckTime;
+                if (media.paused) media.play().catch(()=>{});
+                _origRAF.call(window, glitchTick);
+            };
+            glitchTick();
+        }
+    });
 
     const noop = () => {};
     window.setTimeout = noop;
@@ -3184,6 +3596,39 @@ function emergencyStop(reason) {
     EventTarget.prototype.addEventListener = noop;
     throw new Error("System halted: " + reason);
 }
+const _watchdogBlob = new Blob([`
+    let lastPing = Date.now();
+    const FREEZE_THRESHOLD = 4000;
+    const CHECK_INTERVAL = 1000;
+
+    self.onmessage = (e) => {
+        if (e.data === 'ping') lastPing = Date.now();
+    };
+
+    setInterval(() => {
+        const silence = Date.now() - lastPing;
+        if (silence > FREEZE_THRESHOLD) {
+            self.postMessage({ type: 'freeze', silence });
+        }
+    }, CHECK_INTERVAL);
+`], { type: 'application/javascript' });
+
+const _watchdogWorker = new Worker(URL.createObjectURL(_watchdogBlob));
+
+let _watchdogRafActive = true;
+function _watchdogPingLoop() {
+    if (!_watchdogRafActive) return;
+    _watchdogWorker.postMessage('ping');
+    requestAnimationFrame(_watchdogPingLoop);
+}
+requestAnimationFrame(_watchdogPingLoop);
+
+_watchdogWorker.onmessage = (e) => {
+    if (e.data.type === 'freeze') {
+        _watchdogRafActive = false;
+        emergencyStop(`main thread frozen for ${Math.round(e.data.silence / 1000)}s`);
+    }
+};
 let _rafLast = performance.now();
 let _rafLagSpikes = 0;
 const RAF_LAG_THRESHOLD_MS = 800;
@@ -3237,7 +3682,7 @@ EventTarget.prototype.addEventListener = function(...args) {
         }
 
         if (growth > 200) {
-            console.warn(`⚠️ Listener growth: +${growth}/s (total: ${listenerCount})`);
+            console.warn(`Listener growth: +${growth}/s (total: ${listenerCount})`);
         }
 
         lastListenerSnapshot = listenerCount;
@@ -3257,7 +3702,7 @@ const SysProtected = Object.freeze({
 setInterval(() => {
     for (const [name, fn] of Object.entries(SysProtected)) {
         if (window[name] !== fn) {
-            console.warn(`⚠️ System function overwritten: ${name} — restoring`);
+            console.warn(`System function overwritten: ${name} — restoring`);
             window[name] = fn;
         }
     }
@@ -3297,6 +3742,7 @@ async function syssetwallpaperto(id) {
                 if (!req.result) { reject('No encontrado en media store'); return; }
                 const url = URL.createObjectURL(req.result);
                 document.documentElement.style.setProperty('--wallpaper', `url(${url})`);
+                setClockColorAuto();
                 resolve();
             };
             req.onerror = (e) => reject(e.target.error);
@@ -3310,10 +3756,12 @@ async function syssetwallpaperto(id) {
 
     document.getElementById('settings_loadingwallpapertext').textContent = 'Descargando...';
     document.getElementById('settings_loadingwallpapertext').classList.remove("hidden");
-    console.log(`[Wallpaper] Descargando: ${id}...`);
+    sysTopbarActivityShow('Descargando...');
+    console.log(`[System] Downloading: ${id}...`);
     const ok = await downloadwallpaper(id);
+    sysTopbarActivityHide();
     if (ok) {
-        console.log(`[Wallpaper] Descarga finalizada: ${id}`);
+        console.log(`[System] Download finished: ${id}`);
         document.getElementById('settings_loadingwallpapertext').classList.add("hidden");
         await applyFromDB();
     } else {
@@ -3356,11 +3804,11 @@ async function downloadwallpaper(id) {
     }
 
     if (window.fs.fileExistInPath(fileName, savePath)) {
-        console.log(`[Wallpaper] Ya existe: ${savePath}/${fileName}`);
+        console.log(`[System] Already exists: ${savePath}/${fileName}`);
         return true;
     }
 
-    console.log(`[Wallpaper] Descargando: ${url}`);
+    console.log(`[System] Downloading: ${url}`);
     return await window.fs.downloadImageToFS(url, fileName, savePath);
 }
 
@@ -3404,6 +3852,7 @@ function renderCrashDetails() {
 
     Instruction: ${window.crashInfo.causedby}
     Stack: ${window.crashInfo.stack}
+    
     Error Code: ${window.crashInfo.errorCode}
     Failed: ${window.crashInfo.errorText}
     Exception_Class: ${window.crashInfo.type}
@@ -3444,5 +3893,387 @@ setTimeout(()=>{
         });
     }
 },1000);
+
+function isColorDark(rgb) {
+    const values = rgb.match(/\d+/g).map(Number);
+
+    const [r, g, b] = values;
+
+    const brightness = (r * 299 + g * 587 + b * 114) / 1000;
+
+    return brightness < 128;
+}
+
+function setClockColorAuto() {
+    const wallpaper = getComputedStyle(document.documentElement)
+        .getPropertyValue('--wallpaper').trim();
+
+    if (!wallpaper || wallpaper === 'black') {
+        applyClockColor(true);
+        return;
+    }
+
+    const urlMatch = wallpaper.match(/url\(["']?([^"')]+)["']?\)/);
+    if (!urlMatch) {
+        applyClockColor(true);
+        return;
+    }
+
+    const imgUrl = urlMatch[1];
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+
+    img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = 50;
+        canvas.height = 50;
+        const ctx = canvas.getContext('2d');
+
+        const sx = img.naturalWidth * 0.4;
+        const sy = img.naturalHeight * 0.05;
+        ctx.drawImage(img, sx, sy, img.naturalWidth * 0.2, img.naturalHeight * 0.2, 0, 0, 50, 50);
+
+        const data = ctx.getImageData(0, 0, 50, 50).data;
+        let r = 0, g = 0, b = 0, count = 0;
+        for (let i = 0; i < data.length; i += 4) {
+            r += data[i];
+            g += data[i + 1];
+            b += data[i + 2];
+            count++;
+        }
+        r = r / count;
+        g = g / count;
+        b = b / count;
+
+        const brightness = (r * 299 + g * 587 + b * 114) / 1000;
+        applyClockColor(brightness < 128);
+    };
+
+    img.onerror = () => {
+        applyClockColor(true);
+    };
+
+    img.src = imgUrl;
+}
+
+function applyClockColor(isDark) {
+    const el = document.getElementById("loginscr_time");
+    if (isDark) {
+        el.style.background = "linear-gradient(to bottom, rgb(255,255,255), rgba(255,255,255,0.74))";
+    } else {
+        el.style.background = "linear-gradient(to bottom, rgb(0,0,0), rgba(0,0,0,0.74))";
+    }
+    el.style.backgroundClip = 'text';
+    el.style.webkitBackgroundClip = 'text';
+}
+
+setTimeout(() => {
+    setClockColorAuto();
+    //document.getElementById("loginscr_time").style.backgroundClip = 'text';
+},1000)
+
+//========== Export/Import Data Functions ===========================
+
+function transfermgr_exportLocalStorage() {
+    const data = {};
+    for (let i=0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        data[key] = localStorage.getItem(key);
+    }
+    return data;
+}
+
+async function transfermgr_exportNeptuneFS() {
+    const DB_NAME = "NeptuneFS";
+
+    const db = await new Promise((resolve, reject) => {
+        const request = indexedDB.open(DB_NAME);
+        request.onsuccess = () => resolve(request.result);
+        request.onerror  = () => reject(request.error);
+    });
+
+    const storeNames = Array.from(db.objectStoreNames);
+    const result = {};
+    const meta = {};
+
+    const tx = db.transaction(storeNames, "readonly");
+
+    await Promise.all(storeNames.map(storeName =>
+        new Promise((resolve, reject) => {
+            const store = tx.objectStore(storeName);
+
+            meta[storeName] = {
+                keyPath: store.keyPath,
+                autoIncrement: store.autoIncrement
+            };
+
+            const reqValues = store.getAll();
+            const reqKeys   = store.getAllKeys();
+
+            let values, keys;
+
+            reqValues.onsuccess = () => {
+                values = reqValues.result;
+                if (keys !== undefined) done();
+            };
+            reqKeys.onsuccess = () => {
+                keys = reqKeys.result;
+                if (values !== undefined) done();
+            };
+
+            const onError = (e) => reject(e.target.error);
+            reqValues.onerror = onError;
+            reqKeys.onerror   = onError;
+
+            function done() {
+                result[storeName] = values.map((value, i) => ({
+                    __idb_key: keys[i],
+                    __idb_value: value
+                }));
+                resolve();
+            }
+        })
+    ));
+
+    db.close();
+    return { data: result, meta };
+}
+
+async function transfermgr_downloadDataFile(saveDocs=true, saveConfig=true) {
+    const data = {};
+
+    if (saveConfig) {
+        data.localStorage = transfermgr_exportLocalStorage();
+    }
+
+    if (saveDocs) {
+        data.indexedDB = {
+            neptuneFS: await transfermgr_exportNeptuneFS()
+        };
+    }
+
+    const json = JSON.stringify(data, null, 2);
+
+    const blob = new Blob([json], {type:"application/json"});
+    const url = URL.createObjectURL(blob);
+
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = "system_data.ndat";
+    a.click();
+
+    URL.revokeObjectURL(url);
+}
+
+function transfermgr_importDataFile(file) {
+    return new Promise((resolve)=>{
+        const reader = new FileReader();
+        reader.onload = () => resolve(JSON.parse(reader.result));
+        reader.readAsText(file);
+    });
+}
+
+function transfermgr_importLocalStorage(data) {
+    for (const key in data) {
+        localStorage.setItem(key, data[key]);
+    }
+}
+
+async function transfermgr_importNeptuneFS(neptuneExport) {
+    const DB_NAME = "NeptuneFS";
+
+    const data = neptuneExport.data ?? neptuneExport;
+    const meta = neptuneExport.meta ?? {};
+
+    const storeNames = Object.keys(data);
+
+    const db = await new Promise((resolve, reject) => {
+        const request = indexedDB.open(DB_NAME);
+
+        request.onupgradeneeded = () => {
+            const db = request.result;
+            for (const storeName of storeNames) {
+                if (!db.objectStoreNames.contains(storeName)) {
+                    const storeMeta = meta[storeName];
+                    const options = storeMeta
+                        ? { keyPath: storeMeta.keyPath, autoIncrement: storeMeta.autoIncrement }
+                        : { autoIncrement: true };
+                    db.createObjectStore(storeName, options);
+                }
+            }
+        };
+
+        request.onsuccess = () => resolve(request.result);
+        request.onerror  = () => reject(request.error);
+    });
+
+    const tx = db.transaction(storeNames, "readwrite");
+
+    await Promise.all(storeNames.map(storeName =>
+        new Promise((resolve, reject) => {
+            const store    = tx.objectStore(storeName);
+            const storeMeta = meta[storeName];
+            const items    = data[storeName];
+
+            const hasExplicitKeys = items.length > 0 && '__idb_key' in items[0];
+
+            const clearReq = store.clear();
+            clearReq.onsuccess = () => {
+                const adds = items.map(item =>
+                    new Promise((res, rej) => {
+                        let r;
+                        if (hasExplicitKeys) {
+                            r = store.put(item.__idb_value, item.__idb_key);
+                        } else if (storeMeta?.keyPath) {
+                            r = store.add(item);
+                        } else {
+                            r = store.put(item);
+                        }
+                        r.onsuccess = res;
+                        r.onerror   = () => rej(r.error);
+                    })
+                );
+                Promise.all(adds).then(resolve).catch(reject);
+            };
+            clearReq.onerror = () => reject(clearReq.error);
+        })
+    ));
+
+    await new Promise((resolve, reject) => {
+        tx.oncomplete = resolve;
+        tx.onerror    = () => reject(tx.error);
+        tx.onabort    = () => reject(tx.error);
+    });
+
+    db.close();
+}
+
+async function transfermgr_importAllData(file) {
+    const data = await transfermgr_importDataFile(file);
+
+    if (data.localStorage) {
+        transfermgr_importLocalStorage(data.localStorage);
+    }
+
+    if (data.indexedDB?.neptuneFS) {
+        await transfermgr_importNeptuneFS(data.indexedDB.neptuneFS);
+    }
+}
+
+setInterval(()=>{
+    document.querySelectorAll('.window.frozen').forEach(win=>{
+        const appName = win.id.replace('win_','');
+        createNotification(
+            'assets/apps/launchpad/3.png',
+            `${appName} no responde.`,
+            `El programa ${appName} no responde y se ha congelado.`,
+            {show:true,text:'Finalizar programa',action:'evalthendel',data:`AppManager.unloadApp('${appName}');`}
+        );
+    })
+},20000)
+
+let _nyxNowInterval = null;
+
+function sysTopbarActivityDynamicShow(contentFn, updateInterval=1000, action='none', action_data='none', bgcolor='rgb(48, 152, 255)', txcolor='rgb(255, 255, 255)') {
+    clearInterval(_nyxNowInterval);
+    _nyxNowInterval = null;
+    
+    const topbarActivityBtn = document.getElementById('topbar_activitybtn');
+    if (topbarActivityBtn.classList.contains('showactivity')) return;
+    sysTopbarActivityDynamicHide();
+    
+    sysTopbarActivityShow(contentFn(), action, action_data, bgcolor, txcolor);
+
+    _nyxNowInterval = setInterval(()=>{
+        if (!topbarActivityBtn.classList.contains('showactivity')) {
+            sysTopbarActivityDynamicHide();
+            return;
+        };
+        topbarActivityBtn.textContent = contentFn();
+    }, updateInterval);
+}
+
+function sysTopbarActivityShow(title='Activity', action='none', action_data='none', bgcolor='rgb(48, 152, 255)', txcolor='rgb(255, 255, 255)') {
+    const topbarActivityBtn = document.getElementById('topbar_activitybtn');
+    if (topbarActivityBtn.classList.contains('showactivity')) return;
+    topbarActivityBtn.textContent = title;
+    topbarActivityBtn.onclick = () => {
+        if (action === 'exec') {
+            sysExecApp(action_data);
+        } else if (action === 'alert') {
+            showAlertBox('msgbox_noti', action_data, {as_win:true,icon:'ℹ️'});
+        } else if (action === 'eval') {
+            eval(action_data);
+        } else if (action === 'none') {
+            console.log(`[Activity] No action, ignoring.`);
+        } else {
+            console.warn(`[Activity] ${action} is not a valid action.`);
+        }
+    };
+    topbarActivityBtn.style.backgroundColor = bgcolor;
+    topbarActivityBtn.style.color = txcolor;
+    topbarActivityBtn.style.boxShadow = `0 0 10px ${bgcolor}, 0 0 20px ${bgcolor}`;
+    topbarActivityBtn.classList.add('showactivity');
+}
+
+function sysTopbarActivityDynamicHide() {
+    clearInterval(_nyxNowInterval);
+    _nyxNowInterval = null;
+    sysTopbarActivityHide();
+}
+
+function sysTopbarActivityHide() {
+    document.getElementById('topbar_activitybtn').classList.remove('showactivity');
+}
+
+function sysCtrlCenterToggleMini(elid){
+    const toggleElement = document.getElementById(elid);
+    toggleElement.classList.toggle('minictrl_active');
+    if (toggleElement.classList.contains('minictrl_active')) {
+        if (elid === 'controlcenter_donotdisturb') {
+            sysSetDisturbMode(true);
+        }
+    } else {
+        if (elid === 'controlcenter_donotdisturb') {
+            sysSetDisturbMode(false);
+        }
+    }
+}
+
+function sysSetDisturbMode(mode) {
+    SysVar.doNotDisturb = mode;
+}
+
+const toggleVisualEffects = {
+    styleElement: null,
+
+    disableFX() {
+        if (this.styleElement) return;
+
+        this.styleElement = document.createElement('style');
+        this.styleElement.id = 'kill-opacity-blur';
+
+        this.styleElement.textContent = `
+            * {
+                filter: none !important;
+                backdrop-filter: none !important;
+                background-color: rgba(from currentColor r g b / 0) !important;
+            }
+        `;
+
+        document.head.appendChild(this.styleElement);
+    },
+
+    restoreFX() {
+        if (this.styleElement) {
+            this.styleElement.remove();
+            this.styleElement = null;
+        }
+    }
+};
+
+//===================================================================
+
+
 
 window.scriptReady('sys');

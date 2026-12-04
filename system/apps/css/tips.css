@@ -1,0 +1,163 @@
+.content_tips {
+    display: flex;
+    flex-direction: row;
+    gap: 8px;
+    align-items: center;
+    overflow: hidden;
+    padding: 8px;
+}
+
+.content_tips .tips_sidebar {
+    height: 100%;
+    width: 180px;
+    background-color: var(--newui-elm-base);
+    border: 1px solid var(--newui-elm-border);
+    border-radius: 12px;
+    padding: 8px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+
+    overflow-x: hidden;
+    overflow-y: auto;
+
+    box-sizing: border-box;
+}
+
+.content_tips .tips_sidebar button {
+    height: 26px;
+    width: 100%;
+    border-radius: 12px;
+    background-color: var(--newui-elm-btn);
+    border: none;
+    color: var(--win-text, white);
+}
+.content_tips .tips_sidebar button:active {
+    background-color: var(--newui-elm-active);
+}
+
+.content_tips .tips_sidebar .divider {
+    width: 100%;
+    height: 1px;
+    background-color: var(--settings-divider);
+    border-radius: 999em;
+}
+
+.content_tips .tips_mainpages {
+    width: 100%;
+    height: 100%;
+    flex: 1;
+    overflow: hidden;
+}
+
+/*====================================================================================*/
+.content_tips .tips_mainpages .tips_page {
+    width: 100%;
+    height: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+.content_tips .tips_mainpages .tips_page h2,
+.content_tips .tips_mainpages .tips_page h4,
+.content_tips .tips_mainpages .tips_page p,
+.content_tips .tips_mainpages .tips_page ul {
+    margin: 0;
+    color: var(--win-text, white);
+}
+
+.content_tips .tips_mainpages .tips_page a {
+    margin: 0;
+    color: rgb(55, 135, 255);
+    cursor: pointer;
+}
+
+.content_tips .tips_mainpages .tips_page a:active {
+    color: rgb(46, 112, 212);
+}
+
+.tips_horizontaldiv {
+    height: 1px;
+    width: 95%;
+    background-color: var(--settings-divider);
+    flex-shrink: 0;
+    align-self: stretch;
+}
+
+/*====================================================================================*/
+#tips_page_home {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+}
+#tips_page_home input {
+    width: 90%;
+    height: 30px;
+    border-radius: 999em;
+    border: none;
+    
+    box-sizing: border-box;
+
+    background-color: var(--newui-elm-base);
+    border: 1px solid var(--newui-elm-border);
+}
+#tips_page_home .recom_wrapper {
+    width: 100%;
+    height: 180px;
+    border-radius: 12px;
+
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    overflow-y: hidden;
+    overflow-x: auto;
+    gap: 14px;
+}
+#tips_page_home .recom_wrapper button {
+    width: 140px;
+    height: 160px;
+    border-radius: 12px;
+    background-color: var(--newui-elm-base);
+    border: 1px solid var(--newui-elm-border);
+    color: var(--win-text);
+
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    align-items: center;
+    justify-content: center;
+
+    transition: transform 0.2s ease;
+}
+#tips_page_home .recom_wrapper button:hover {
+    transform: scale(0.97);
+    background-color: var(--newui-elm-btn);
+}
+
+#tips_page_home .recom_wrapper button:active {
+    background-color: transparent;
+}
+
+#tips_page_home .recom_wrapper button img {
+    width: 100px;
+    height: 100px;
+    object-fit: cover;
+}
+
+/*====================================================================================*/
+#tips_page_loginhelp {
+    display: flex;
+    flex-direction: column;
+    align-items: left;
+    gap: 14px;
+}
+#tips_page_transferdata {
+    display: flex;
+    flex-direction: column;
+    align-items: left;
+    gap: 14px;
+}

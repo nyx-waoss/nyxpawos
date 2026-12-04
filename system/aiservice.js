@@ -126,7 +126,6 @@ const nekiriTypoMap = {
     'xq':'porque',
     'tmb':'tambien',
     'pls':'por favor',
-    'necesito':'quiero',
     'quisiera':'quiero',
     'podrias':'puedes',
     'saludos':'hola',
@@ -183,7 +182,14 @@ const nekiriIntents = [
         keywords: ['hola', 'hey', 'buenas', 'saludos', 'hi', 'hello', 'ola', 'buen dia', 'buen tarde',
  'holi', 'wenas', 'buenas tardes', 'buenas noches', 'buenos dias', 'que hay',
  'que tal', 'como estas', 'como te va', 'que pasa', 'que onda', 'yoo', 'epa',
- 'ey', 'sup', 'good morning', 'good night', 'holaa', 'holaaa'],
+ 'ey', 'sup', 'good morning', 'good night', 'holaa', 'holaaa', 'holis'],
+        weight: 1
+    },
+    {
+        id:'ayuda',
+        keywords: ['necesito ayuda', 'me ayudas?', 'como hago', 'como hacer', 'como abrir', 'ayudame con', 'SOS', 'help', 'quiero que me ayudes',
+ 'ayudeme', 'ayudar tu', 'que hacer para', 'ayuda', 'como creo', 'como genero', 'como abro un', 'hacer un', 'crear un', 'abrir un', 'me meto a',
+ 'hago lo de', 'documento', 'crear documento', 'crear archivo', 'para escribir', 'nuevo archivo'],
         weight: 1
     },
     {
@@ -349,7 +355,8 @@ const nekiriIntents = [
         'pocos minutos', 'poco tiempo de vida', 'no va a sobrevivir',
         'va a morir', 'se esta muriendo', 'esta muy grave',
         'lo enterramos', 'el funeral', 'el velorio', 'luto',
-        'extraño a', 'lo extrano', 'la extrano', 'ya no puedo hablar con'],
+        'extraño a', 'lo extrano', 'la extrano', 'ya no puedo hablar con','tengo cancer',
+        'me dijeron que tengo', 'diagnostico', 'enfermo grave', 'tumor'],
         weight: 2
     },
     {
@@ -1269,9 +1276,14 @@ function normalizeNekiriUserInput(userRequest) {
     userInputToReturn = userInputToReturn.replace(/\n+/g, "\n");
     userInputToReturn = userInputToReturn.replace(/[\u200B-\u200D\uFEFF]/g, "");
 
-    for (const [typo, fix] of Object.entries(nekiriTypoMap)) {
-        userInputToReturn = userInputToReturn.replaceAll(typo, fix);
-    }
+    const tokens = userInputToReturn.split(/(\s+)/);
+    userInputToReturn = tokens.map(tok => {
+        const key = tok.trim();
+        if (key && nekiriTypoMap.hasOwnProperty(key.trim())) {
+            return nekiriTypoMap[key];
+        }
+        return tok;
+    }).join('');
 
     userInputToReturn = nekiriCollapseRepeatedChars(userInputToReturn);
     userInputToReturn = userInputToReturn.trim();
@@ -1386,6 +1398,85 @@ function nekiriTryBuildOwnResponse(prompt, tone, lastIntent) {
     return { built: true, ans: getRandomNekiriRes('array', genericAns) };
 }
 
+function nekiriCreativeFallback(prompt, tone, lastIntent, temaDetectado) {
+    const nombre = SysVar.currentuser.dName;
+
+    const aperturas = temaDetectado ? [
+        `Mmm, "${temaDetectado}"... eso me dejo pensando`,
+        `Ok ok, lo de "${temaDetectado}"...`,
+        `Jaja espera, "${temaDetectado}"?? eso si no me lo esperaba`,
+        `"${temaDetectado}"... vale, vale`,
+        `No te voy a mentir, "${temaDetectado}" me sono raro pero ok`,
+        `Wow, directo al grano con "${temaDetectado}" eh`
+    ] : [
+        `Jaja ok, eso fue random`,
+        `Bueno bueno...`,
+        `Mmm, vale`,
+        `Ok eso no lo vi venir`,
+        `Jsjs, interesante forma de decirlo`,
+        `Okie, dejame procesar eso`
+    ];
+
+    const reaccionesPorTono = {
+        emocionado: [
+            `se te nota la energia! sigue asi`,
+            `me contagias el hype ngl`,
+            `jajaja me encanta esa actitud`
+        ],
+        cute: [
+            `nya~ que cosas dices`,
+            `uwu ok eso fue tierno a su manera`,
+            `jeje me sacaste una sonrisa con eso`
+        ],
+        estresado: [
+            `se te nota la vibra de "ya no mas" jaja`,
+            `entiendo el sentimiento, full mood`,
+            `vibras de hartazgo detectadas, anotado`
+        ],
+        sarcastico: [
+            `ok el sarcasmo lo capte, no te creas que no`,
+            `jajaja claro, "muy en serio" seguro`,
+            `mhm, seguro que si`
+        ],
+        curioso: [
+            `eso suena a pregunta trampa ngl`,
+            `mmm buena pregunta, ojala tuviera mejor respuesta`,
+            `me dejaste pensando con eso la verdad`
+        ],
+        neutral: [
+            `no se ni que decir pero ahi vamos`,
+            `eso fue... una declaracion, sin duda`,
+            `ok, tomando nota mentalmente`
+        ]
+    };
+
+    const cierres = [
+        `de todos modos, contame mas si quieres`,
+        `sigue, sigue, te escucho`,
+        `dale, y que mas?`,
+        `cuentamelo con mas detalle si quieres jaja`,
+        `no se a donde va esto pero me gusta`,
+        `prosigue noma, aqui ando`,
+        `y luego que paso?`,
+        `eso quedo ahi o hay mas?`
+    ];
+
+    const reacciones = reaccionesPorTono[tone] || reaccionesPorTono.neutral;
+
+    const apertura = aperturas[Math.floor(Math.random() * aperturas.length)];
+    const reaccion = reacciones[Math.floor(Math.random() * reacciones.length)];
+    const cierre = cierres[Math.floor(Math.random() * cierres.length)];
+
+    const estructuras = [
+        `${apertura}, ${reaccion}. ${cierre}`,
+        `${apertura}... ${cierre}`,
+        `${reaccion}. ${apertura.toLowerCase()}, ${cierre}`,
+        `${apertura}. ${cierre}`
+    ];
+
+    return estructuras[Math.floor(Math.random() * estructuras.length)];
+}
+
 function nekiriGenerateSmartFallback(prompt, tone, lastIntent) {
     const nombre = SysVar.currentuser.dName;
 
@@ -1435,7 +1526,8 @@ function nekiriGenerateSmartFallback(prompt, tone, lastIntent) {
     ].some(w => prompt.includes(w));
 
     const contextosEmocionales = ['triste', 'duelo', 'escucha', 'hablar'];
-    if (contextosEmocionales.includes(lastIntent)) {
+    const tonosQueRompenContexto = ['emocionado', 'cute', 'curioso'];
+    if (contextosEmocionales.includes(lastIntent) && !tonosQueRompenContexto.includes(tone)) {
         const respuestas = [
             `Mm... te escucho. ¿Y cómo te sientes tú con todo eso? :c`,
             `Sigo aquí contigo ${nombre}... cuéntame más si quieres uwu`,
@@ -1552,7 +1644,8 @@ function nekiriGenerateSmartFallback(prompt, tone, lastIntent) {
         `No capté bien, perdona ${nombre}... ¿puedes repetirlo? nya~`,
         `Estoy aquí, pero no te entendí bien... ¿me das una pista? :3`
     ];
-    return getRandomNekiriRes('array', ultimoRecurso);
+    //return getRandomNekiriRes('array', ultimoRecurso);
+    return nekiriCreativeFallback(prompt, tone, lastIntent, temaDetectado);
 }
 
 function sysNekiriAsk(userQuestion, permissions=["execapps","sysconfig"], fromPlatform='system', extra={}) {
@@ -1563,6 +1656,17 @@ function sysNekiriAsk(userQuestion, permissions=["execapps","sysconfig"], fromPl
     const nekiriUserPrompt = normalizeNekiriUserInput(userQuestion);
     const nekiriRawSignals = nekiriExtractRawSignals(userQuestion);
     const nekiriUsrTone = nekiriDetectUserTone(userQuestion);
+
+    if (nekiriUsrTone === 'depre') {
+        const nombre = SysVar.currentuser.dName;
+        nekiriRemember('crisis', nekiriUserPrompt);
+        return {
+            code: "200",
+            ans: `${nombre}, lo que acabas de decir me preocupa mucho, y quiero que sepas que no estas solo. Si estas pensando en hacerte daño, por favor habla con alguien de confianza o con una linea de ayuda profesional ahora mismo, ellos pueden ayudarte de verdad, mucho mejor que yo.`,
+            card: {show:false}
+        };
+    }
+
     const nekiriUsrIntent = nekiriDetectIntent(nekiriUserPrompt);
     if (nekiriUsrIntent === 'saludo') {
         if (nekiriUsrTone === 'emocionado') {
@@ -1869,6 +1973,20 @@ function sysNekiriAsk(userQuestion, permissions=["execapps","sysconfig"], fromPl
         nekiriRemember('matematica', nekiriUserPrompt);
         sysExecApp('calc');
         return {code:"200", ans:"Mmm esa operación se me complica... abrí la calculadora para ti! :3", card:{show:false}};
+    } else if (nekiriUsrIntent === 'ayuda') {
+        sysExecApp('tips');
+        nekiriAnswers = [
+            "Necesitas ayuda? Claro que si, En la app de Tips puedes obtener informacion sobre lo que ocupes.",
+            "Dejame ayudarte. Esta es la app de Tips, busca lo que necesites",
+            "Puedes abrir la aplicacion de Consejos y buscar lo que ocupas ahi :D",
+            "He abierto la app de consejos, ahi puedes buscar lo que necesites :D",
+            "Claro! Aqui esta la app de Tips para que busques lo que ocupes jeje",
+            "Toma :3 Esta es la app de Tips, aqui puedes buscar lo que necesites. OwO",
+            "He abierto la app de Consejos, creo que podras encontrar lo que ocupas ahi! :3"
+        ]
+        nekiriRemember('ayuda', nekiriUserPrompt);
+        nekiriResponse = getRandomNekiriRes('array', nekiriAnswers);
+        return {code:"200",ans:nekiriResponse, card: {show:true, type:"execapp", title:"Abrir consejos", url:'tips'}};
     } else if (nekiriUsrIntent === 'insulto') {
         const nekiriLastIntent = nekiriGetLastUsrIntent();
         if (nekiriLastIntent === 'puedeshacer' || nekiriLastIntent === 'abrirapp') {

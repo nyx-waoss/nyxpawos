@@ -1,6 +1,6 @@
 /*Files*/
 .content_files {
-    overflow: auto;
+    overflow: hidden;
 }
 
 #files_main_workspace {
@@ -11,6 +11,7 @@
     justify-content: center;
     width: 100%;
     height: 100%;
+    overflow: hidden;
 }
 
 #files_recomended_dirs {
@@ -22,33 +23,42 @@
     height: 100%;
 
     border: none;
-    background-color: rgba(255, 255, 255, 0.149);
-    border-radius: 8px;
-    margin: 10px;
+    background-color: var(--newui-elm-base);
+    border: 1px solid var(--newui-elm-border);
+    border-radius: 10px;
     padding: 5px;
+
+    box-sizing: border-box;
 }
 
 .files-recdir-button {
     width: 100%;
-    border-radius: 6px;
-    padding: 4px 8px;
+    padding: 8px;
+    background: none;
     border: none;
-    background-color: var(--file-recombtn-base, rgba(255, 255, 255, 0.130));
-    color: white;
+    border-radius: 8px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 16px;
+    color: var(--win-text, white);
     text-align: left;
 }
 
-.files-recdir-button:hover {
+/*.files-recdir-button:hover {
     background-color: var(--file-recombtn-hover, rgba(255, 255, 255, 0.205));
-}
+}*/
 
-.files-recdir-button:active {
-    background-color: var(--file-recombtn-active, rgba(255, 255, 255, 0.08));
+.files-recdir-button:hover {
+    /*background-color: var(--newui-elm-active);*/
+    background-color: rgba(0, 0, 0, 0.15);
 }
 
 #file-list {
     flex: 1;
     height: 100%;
+    overflow: auto;
+    padding-left: 10px;
 }
 
 .file-btn {
@@ -57,7 +67,7 @@
     padding: 4px 8px;
     border: none;
     background-color: var(--file-btn-base, rgba(75, 75, 75, 0.5));
-    color: white;
+    color: var(--win-text, white);
     text-align: left;
 }
 
@@ -81,7 +91,7 @@
     padding: 4px 8px;
     border: none;
     background-color: rgba(75, 75, 75, 0.5);
-    color: white;
+    color: var(--win-text, white);
 }
 
 .file-btn-up:hover {
@@ -145,21 +155,21 @@
 }
 
 #toolbar button {
-    width: auto;
+    width: 28px;
     text-align: center;
     border-radius: 6px;
     padding: 4px 8px;
     border: none;
-    background-color: rgba(75, 75, 75, 0.5);
-    color: white;
+    background-color: var(--btn-secondary-base);
+    color: var(--win-text, white);
 }
 
 #toolbar button:hover {
-    background-color: rgba(101, 101, 101, 0.66);
+    background-color: var(--btn-secondary-hover);
 }
 
 #toolbar button:active {
-    background-color: rgba(45, 45, 45, 0.5);
+    background-color: var(--btn-secondary-active);
 }
 
 #toolbar input {
@@ -169,16 +179,16 @@
     border-radius: 6px;
     padding: 4px 8px;
     border: none;
-    background-color: rgba(75, 75, 75, 0.5);
-    color: white;
+    background-color: var(--btn-secondary-base);
+    color: var(--win-text, white);
 }
 
 #toolbar input:hover {
-    background-color: rgba(101, 101, 101, 0.66);
+    background-color: var(--btn-secondary-hover);
 }
 
 #toolbar input:active {
-    background-color: rgba(45, 45, 45, 0.5);
+    background-color: var(--btn-secondary-active);
 }
 
 /*/////////////////////////////////////////////////////////////////////*/
@@ -203,16 +213,16 @@
     border-radius: 6px;
     padding: 4px 8px;
     border: none;
-    background-color: rgba(75, 75, 75, 0.5);
-    color: white;
+    background-color: var(--btn-secondary-base);
+    color: var(--win-text, white);
 }
 
 .savefilebar_btn:hover {
-    background-color: rgba(101, 101, 101, 0.66);
+    background-color: var(--btn-secondary-hover);
 }
 
 .savefilebar_btn:active {
-    background-color: rgba(45, 45, 45, 0.5);
+    background-color: var(--btn-secondary-active);
 }
 
 #savefilebar_savebtn {
@@ -234,16 +244,16 @@
     border-radius: 6px;
     padding: 4px 8px;
     border: none;
-    background-color: rgba(75, 75, 75, 0.5);
-    color: white;
+    background-color: var(--btn-secondary-base);
+    color: var(--win-text, white);
 }
 
 #files_savefilebar_filename:hover {
-    background-color: rgba(101, 101, 101, 0.66);
+    background-color: var(--btn-secondary-hover);
 }
 
 #files_savefilebar_filename:active {
-    background-color: rgba(45, 45, 45, 0.5);
+    background-color: var(--btn-secondary-active);
 }
 /*/////////////////////////////////////////////////////////////////////*/
 

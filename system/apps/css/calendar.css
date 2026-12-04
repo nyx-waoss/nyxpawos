@@ -16,7 +16,7 @@
 }
 
 .calendar_header h2 {
-    color: white;
+    color: var(--win-text, white);
     font-size: 24px;
     margin: 0;
 }

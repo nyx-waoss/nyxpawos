@@ -9,16 +9,18 @@
 }
 
 #regedit_leftsidebar {
-    width: 200px;
+    width: 220px;
     height: 100%;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 8px;
-    background-color: #ffffff18;
+    gap: 12px;
+    background-color: var(--newui-elm-base);
+    border: 1px solid var(--newui-elm-border);
     border-radius: 8px;
     padding: 12px;
     margin-right: auto;
+    box-sizing: border-box;
 }
 
 .regedit_list {
@@ -26,7 +28,6 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 8px;
     flex: 1;
     overflow-y: auto;
 }
@@ -34,22 +35,22 @@
 .regedit_btn {
     height: 28px;
     width: 100%;
-    background-color: rgba(255, 255, 255, 0.13);
-    color: white;
+    background-color: var(--newui-elm-btn);
+    color: var(--win-text, white);
     border: none;
-    border-radius: 8px;
+    border-radius: 999em;
 }
 
-.regedit_btn:hover {
+/*.regedit_btn:hover {
     background-color: rgba(255, 255, 255, 0.205);
-}
+}*/
 
 .regedit_btn:active {
-    background-color: rgba(255, 255, 255, 0.324);
+    background-color: var(--newui-elm-active);
 }
 
 .regedit_el {
-    background-color: rgba(255, 255, 255, 0.265);
+    background-color: transparent;
     box-sizing: border-box;
     width: 100%;
     border-radius: 8px;
@@ -62,17 +63,19 @@
 }
 
 .regedit_el:hover {
-    background-color: rgba(255, 255, 255, 0.205);
+    background-color: var(--newui-listel-hover);
 }
 
 .regedit_el button {
     height: 20px;
-    background-color: rgba(255, 255, 255, 0.226);
-    color: white;
+    background-color: var(--newui-listel-hover);
+    color: var(--win-text, white);
     border: none;
     border-radius: 8px;
+    margin-left: auto;
+    margin-right: 12px;
 }
 
 .regedit_el button:active {
-    background-color: rgba(255, 255, 255, 0);
+    background-color: transparent;
 }

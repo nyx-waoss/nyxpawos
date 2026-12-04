@@ -29,6 +29,7 @@ let slides_state = {
 const SLIDES_FONTS = ['Arial', 'Georgia', 'Courier New', 'Trebuchet MS', 'Verdana', 'Impact'];
 
 function NPSPresent() {
+    SysVar.preventSleepScreen = true;
     const overlay = document.createElement('div');
     overlay.id = 'nps-present-overlay';
     Object.assign(overlay.style, {
@@ -101,6 +102,7 @@ function NPSPresent() {
             windowId: 'nyxpawslides',
             enable: false
         }, '*');
+        SysVar.preventSleepScreen = false;
     }
 
     function fitAndRender() { fitCanvas(); renderPresent(); }

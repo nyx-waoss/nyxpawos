@@ -22,7 +22,7 @@
     { "id": "virtualenv" },
     { "id": "vscode" },
     { "id": "nkbrief" },
-    { "id": "loginhelp" },
+    { "id": "tips" },
     { "id": "imagedownloader" },
     { "id": "focustimer" },
 
@@ -34,6 +34,8 @@
     { "id": "nyxpawworkspace" },
     { "id": "contacts" },
     { "id": "safefilesmanager" },
-    { "id": "startupapps" }
+    { "id": "startupapps" },
+    { "id": "thecreator" },
+    { "id": "transferdata" }
   ]
 }

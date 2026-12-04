@@ -1,3 +1,7 @@
 *.iso
 *.exe
 *.msi
+._*
+tutorial_to_deploy.txt
+.claudeignore
+CLAUDE.md

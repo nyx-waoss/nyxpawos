@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>JavaScript</title>
     <style>
         body {
             display: flex;
@@ -19,8 +19,10 @@
         }
 
         #textdiv {
-            border: 2px solid gray;
+            border: 1px solid rgb(194, 194, 194);
+            background-color: rgb(235, 235, 235);
             padding: 10px;
+            border-radius: 12px;
         }
 
         img {
@@ -33,7 +35,7 @@
     <h1>Como activar Javascript</h1>
     <p>Verifica que Javascript este activado, mira el siguiente texto:</p>
     <div id="textdiv">
-        <p id="verify">Javascript no esta funcionando!</p>
+        <p id="verify">Javascript isn't working</p>
     </div>
     <p>Si dice "Javascript no esta funcionando!" entonces activalo de la siguiente forma:</p>
     <p>1. Haz clic en el candado o el icono de informacion (i) en la barra de direcciones</p>
@@ -51,7 +53,7 @@
     
     <script>
         const text = document.getElementById('verify');
-        text.textContent = 'Javascript si esta funcionando';
+        text.textContent = 'Javascript is working!';
         text.style.color = 'green';
     </script>
 </body>

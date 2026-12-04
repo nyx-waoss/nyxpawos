@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="layout.css">
 
     <link rel="stylesheet" href="default_theme.css" id="main-style">
+    <link rel="stylesheet" href="theme.css">
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -20,6 +21,8 @@
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&family=Outfit:wght@100..900&display=swap" rel="stylesheet">
     <link rel='stylesheet' href='https://cdn-uicons.flaticon.com/3.0.0/uicons-solid-straight/css/uicons-solid-straight.css'>
     <link rel='stylesheet' href='https://cdn-uicons.flaticon.com/3.0.0/uicons-regular-rounded/css/uicons-regular-rounded.css'>
+    <link rel='stylesheet' href='https://cdn-uicons.flaticon.com/4.0.0/uicons-bold-rounded/css/uicons-bold-rounded.css'>
+    <link rel='stylesheet' href='https://cdn-uicons.flaticon.com/4.0.0/uicons-regular-straight/css/uicons-regular-straight.css'>
     <link rel="icon" type="image/x-icon" href="../assets/logow.webp">
 
     <link href="https://cdn.quilljs.com/1.3.7/quill.snow.css" rel="stylesheet">
@@ -27,20 +30,22 @@
 
     <meta name="referrer" content="no-referrer">
 </head>
-<body>
-    <!--Bsod
-    <div id="bsod" class="hidden">
-        <h1>A fatal system error occurred.<br>Ocurrio un error crítico del sistema</h1>
-        <p>- The system cannot continue... Restarting in 10 seconds...<br>- El sistema no puede continuar... Se reiniciara en 10 segundos...<br>- 这个系统无法继续......10秒后重启......<br>- このシステムは続けられない...10秒後に再スタート...<br>- O sistema não pode continuar... Reiniciando em 10 segundos...</p>
-        <div id="sysdivider"></div>
-        <p>Error code:<br>Codigo de error:</p>
-        <p id="bsodErrorCode">X-XXX-XXX</p>
-        <p id="bsodErrorText">Undefined</p>
-    </div>-->
+<body class="theme-dark">
+
+    <!--Startup Settings Menu-->
+    <div id="startup_ssm" class="hidden">
+        <ul id="ssm_mainlist">
+            <li class="ssmitem active" tabindex="0">Resume startup</li>
+            <li class="ssmitem" tabindex="0">Open recovery mode</li>
+            <li class="ssmitem" tabindex="0">Boot from external storage</li>
+            <li class="ssmitem" tabindex="0">Power Off now (Dangerous)</li>
+        </ul>
+        <span id="startup_ssm_storageerr" class="hidden">[Error] External Storage not found!</span>
+    </div>
      
     <!--Startup-->
     <div id="startupscr">
-        <img style="width: 200px; height: 200px; cursor: none !important;" src="assets/logow.webp" alt="Loading...">
+        <img style="width: 140px; height: 140px; cursor: none !important;" src="assets/logow.webp" alt="Loading...">
         <p style="color: white;" id="startupscrtext" class="hidden">Failed to startup. Fatal error ocurred!<br>Press F12 key on your keyboard for more information</p>
         <div style="display: flex; flex-direction: row; gap: 25px; align-items: center;" class="hidden" id="startupscr_syssetup">
             <img src="assets/loading.gif" style="width: 40px; height: 40px;" alt="[i]">
@@ -57,19 +62,12 @@
         
     </div>
 
-    <!--System Emergency Menu
-    <div id="sys-emg-menu" class="hidden">
-        <p>System Emergency Menu</p>
-        <button onclick="document.getElementById('sys-emg-menu').classList.add('hidden')">Close</button>
-        <button onclick="sysclosesesion(); document.getElementById('sys-emg-menu').classList.add('hidden');">Sign Out</button>
-        <button onclick="sysExecApp('taskmanager'); document.getElementById('sys-emg-menu').classList.add('hidden');">Task Manager</button>
-        <button onclick="sysShowRunDialog(); document.getElementById('sys-emg-menu').classList.add('hidden');">Execute ID/quickCommand</button>
-        <button onclick="sysshutdown(); document.getElementById('sys-emg-menu').classList.add('hidden');">Shutdown</button>
-        <button onclick="sysrestart(); document.getElementById('sys-emg-menu').classList.add('hidden');">Reboot</button>
-        <button >-----------</button>
-        <button onclick="window.close()">EMERGENCY SHUTDOWN - WILL CAUSE DATA LOSS</button>
-        <button onclick="window.location.href = 'index.html'">EMERGENCY RESTART - WILL CAUSE DATA LOSS</button>
-    </div>-->
+    <video id="setup-welcome-vid" 
+            preload="auto" 
+            playsinline 
+            style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; object-fit:cover; z-index:9999; cursor:none; background-color: white;">
+        <source src="assets/setup_welcomevid/welcome.mp4" type="video/mp4">
+    </video>
 
     <!--Notificaciones-->
     <div id="NotificationList" class="hidden"></div>
@@ -100,9 +98,24 @@
         </div>
     </div>
 
+    <!--UAC (User Account Control)-->
+    <div class="f-overlay" id="uac-ovr">
+        <div class="f-modal" id="uac-modal">
+            <span class="title">Se requiere autenticacion</span>
+            <span class="subtitle">Ingrese la contraseña de su cuenta para autenticar</span>
+            <i class="fi fi-ss-user"></i>
+            <span class="subtitle" id="uac-modal-username">Usuario desconocido</span>
+            <input class="f-input" type="text" placeholder="Contraseña" id="uac-modal-pass-input" autocomplete="off">
+            <div class="f-modal-btn-wrapper">
+                <button id="uac-modal-btn-cancel">Cancelar</button>
+                <button id="uac-modal-btn-verify">Verificar</button>
+            </div>
+        </div>
+    </div>
+
     <!--Pantalla de inicio de sesion-->
     <div class="hidden" id="loginscr">
-        <p id="loginscr_time">00:00</p>
+        <p id="loginscr_time" title="Double click to open Calendar">00:00</p>
         <div id="loginscr_userlist"></div>
 
         <div class="hidden" id="loginscr_options_dp">
@@ -124,7 +137,12 @@
             </button>
             <button class="hidden" id="topbar_program">Programa</button>
         </div>
-        <p id="timetext" class="center">00:00</p>
+
+        <div class="center" id="topbar_centerinfo">
+            <p id="timetext">00:00</p>
+            <button id="topbar_activitybtn">Actividad...</button>
+        </div>
+    
         <div class="right" id="topbar_right_el">
             <img id="topbar_loadingsys" src="assets/loading.gif" alt="Loading" class="hidden">
             <button id="topbar_brief">
@@ -143,20 +161,20 @@
 
     <!--Dropdowns de la topbar-->
     <div class="dropdown-menu hidden" id="start-dropdown">
-        <button onclick="sysExecApp('settings')" data-i18n="system_pref">Preferencias</button>
+        <button onclick="sysExecApp('settings')"><i class="fi fi-rs-settings-sliders"></i><span data-i18n="system_pref">Preferencias</span></button>
         <!--<button onclick="showappinfo()" data-i18n="system_infoapp">Informacion de la aplicacion</button>-->
-        <button onclick="sysshutdown()" data-i18n="system_shutdown">Apagar</button>
-        <button onclick="sysrestart()" data-i18n="system_reboot">Reiniciar</button>
-        <button onclick="sysclosesesion()" data-i18n="system_logout">Cerrar Sesion</button>
-        <button onclick="syslockscr()" data-i18n="system_lockscr">Bloquear Pantalla</button>
-        <button onclick="(async () => { sysExecApp('settings'); await waitUntil(() => typeof openSettingsTab === 'function'); setTimeout(() => openSettingsTab('system'), 70) })()" data-i18n="system_about">Sobre el sistema</button>
-        <button onclick="document.documentElement.requestFullscreen()" class="hidden" id="dropdown-menu-fullscreen">Fullscreen</button>
+        <button onclick="sysshutdown()"><i class="fi fi-rr-power"></i><span data-i18n="system_shutdown">Apagar</span></button>
+        <button onclick="sysrestart()"><i class="fi fi-rs-loading"></i><span data-i18n="system_reboot">Reiniciar</span></button>
+        <button onclick="sysclosesesion()"><i class="fi fi-rs-arrow-left-from-line"></i><span data-i18n="system_logout">Cerrar Sesion</span></button>
+        <button onclick="syslockscr()"><i class="fi fi-rs-lock"></i><span data-i18n="system_lockscr">Bloquear Pantalla</span></button>
+        <button onclick="(async () => { sysExecApp('settings'); await waitUntil(() => typeof openSettingsTab === 'function'); setTimeout(() => openSettingsTab('system'), 70) })()"><i class="fi fi-rs-info"></i><span data-i18n="system_about">Sobre el sistema</span></button>
+        <button onclick="document.documentElement.requestFullscreen()" class="hidden" id="dropdown-menu-fullscreen"><i class="fi fi-rs-expand"></i><span>Fullscreen</span></button>
     </div>
 
     <div class="dropdown-menu hidden" id="program-dropdown">
         <button onclick="showappinfo()" data-i18n="system_infoapp">Informacion de la aplicacion</button>
         <button onclick="toggleFocusedFullscreen()">Fullscreen</button>
-        <button onclick="closeFocusedApp()">Cerrar</button>
+        <button onclick="closeFocusedApp()" data-i18n="appbar_quit">Cerrar</button>
     </div>
 
     <div class="dropdown-menu hidden" id="brief-dropdown">
@@ -223,6 +241,20 @@
             </div>
             <input type="range" min="0" max="100">
         </div>
+        <div class="controlpanel_twowrapper">
+            <button class="controlpanel_minisetting" id="controlcenter_donotdisturb" onclick="sysCtrlCenterToggleMini('controlcenter_donotdisturb')">
+                <img src="assets/system/donotdisturb.svg">
+            </button>
+            <button class="controlpanel_minisetting" onclick="syslockscr(); document.getElementById('topbar_control').click();">
+                <img src="assets/system/lock.svg">
+            </button>
+            <button class="controlpanel_minisetting" onclick="sysExecApp('notes')">
+                <img src="assets/system/quicknote.svg">
+            </button>
+            <button class="controlpanel_minisetting" onclick="sysExecApp('taskmanager')">
+                <img src="assets/system/taskmgr.svg">
+            </button>
+        </div>
     </div>
 
 
@@ -254,7 +286,7 @@
     </div>
 
     <!--Ventana quick view-->
-    <div id="quickview" class="hidden">
+    <div id="quickview" class="hideqv">
         <div id="quickview_div_closebtn">
             <button id="quickview_closebtn" onclick="hidequickview()">X</button>
         </div>
@@ -484,6 +516,10 @@
                 <button class="appcenter-appbtn"> <img class="appcenter-img" src="assets/apps/startupapps.png" alt="Startup Apps"> </button>
                 <p>Startup Apps</p>
             </div>
+            <div class="appcenter_appdiv" id="appcenter-tips" onclick="hideappcenter()">
+                <button class="appcenter-appbtn"> <img class="appcenter-img" src="assets/apps/tips.png" alt="Tips"> </button>
+                <p>Tips</p>
+            </div>
 
 
 
@@ -530,14 +566,18 @@
     <!--<script src="script.js"></script>-->
     <script>
         if (window.opener) {
-            console.log("Booting up from launcher...")
+            console.log("[Kernel] Booting up from launcher...")
         } else {
-            console.log("Locating to launcher...")
+            console.log("[Kernel] Locating to launcher...")
             window.location.href = "/launcher.html"
         }
     </script>
 
     <script>
+        function usingMobile() {
+            return /Android|iPhone|iPad|iPod|Opera Mini|IEMobile|WPDesktop/i.test(navigator.userAgent);
+        }
+
         var userNavigatorSupported = true;
 
         if (!window.fetch) userNavigatorSupported = false;
@@ -553,15 +593,23 @@
         if (!userNavigatorSupported) {
             document.body.innerHTML = `
                 <div style="text-align:center; padding:50px; font-family:sans-serif; background:white; width:700px; height:100px;">
-                    <h2 style="margin:0;">⚠️ Navegador no compatible.</h2>
-                    <p style="margin-top:20px;">Por favor actualiza tu navegador para continuar.</p>
+                    <h2 style="margin:0;">⚠️ Browser not compatible.</h2>
+                    <p style="margin-top:20px;">Please, update your browser to continue</p>
+                </div>
+            `;
+        }
+        if (usingMobile()) {
+            document.body.innerHTML = `
+                <div style="text-align:center; padding:50px; font-family:sans-serif; background:white; width:700px; height:100px;">
+                    <h2 style="margin:0;">⚠️ Unsupported on mobile devices.</h2>
+                    <p style="margin-top:20px;">This website is designed for desktop use. Please access it from a larger screen.</p>
                 </div>
             `;
         }
     </script>
 
     <script>
-        console.log('Starting up...');
+        console.log('[Kernel] Starting up...');
         
         window.scriptReady = function(scriptName) {
             if (!window.loadedScripts) {

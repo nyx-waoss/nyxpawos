@@ -2,7 +2,7 @@
 
 ![License](https://img.shields.io/badge/license-GPL%20v2-blue)
 ![JavaScript](https://img.shields.io/badge/JavaScript-ES6-yellow)
-![Version](https://img.shields.io/badge/version-26.1-blue)
+![Version](https://img.shields.io/badge/version-26.2-blue)
 ![Project Status](https://img.shields.io/badge/status-alpha-orange)
 ![Demo](https://img.shields.io/badge/demo-online-brightgreen)
 
@@ -52,7 +52,7 @@ NyxPawOS is an open source operating system that runs entirely in your browser �
 ## Built With
 
 * HTML, CSS, and Vanilla JavaScript
-* No React, no Vue — just pure JS :D
+* No React, no Vue, just pure JS :D
 
 ---
 
@@ -63,7 +63,6 @@ These are things I'm thinking about adding — **no promises, no dates**:
 - Shortcuts app
 - Voice memos app
 - Video compatibility on NeptuneFS
-- Add web components
 
 ---
 
@@ -73,8 +72,11 @@ These are things I'm thinking about adding — **no promises, no dates**:
 | Ctrl+K | Open App Center |
 | Ctrl+Shift+Space | Open App Center |
 | Ctrl+Shift+E | Run Dialog |
-| Space | Quick View (in Files) |
+| Shift+F | (In a BSOD) Show detailed info about the error |
+| Space | Open/Close Quick View (in Files) |
 | Escape | Close Quick View |
+| Ctrl+Alt+REISUB | Force System Restart |
+| Ctrl+Shift+Alt+M | Open Emergency Menu (SEM) |
 
 ---
 

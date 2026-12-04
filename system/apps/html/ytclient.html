@@ -14,9 +14,13 @@
                 <h3>Cargando...</h3>
                 <h3 id="nytclient_loadstate">Conectando...</h3>
             </div>
+            <div id="nytclient_page_searchres" class="hidden">
+                <button onclick="NYTReturnToHomescreen()" class="nytclient_returnbtn">Volver</button>
+                <h3>Cargando...</h3>
+            </div>
             <div id="nytclient_page_player" class="hidden">
-                <button onclick="NYTReturnToHomescreen()" id="nytclient_returnbtn">Volver</button>
-                <iframe id="nytclient_iframeplayer" src="system_appload.html?img=assets/apps/nytclient.png&extras=Cargando video...&textsize=30" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin">
+                <button onclick="NYTReturnToHomescreen()" class="nytclient_returnbtn">Volver</button>
+                <iframe id="nytclient_iframeplayer" src="system_appload.html?img=assets/apps/nytclient.png&extras=Cargando video...&textsize=28" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin">
                 </iframe>
                 <div id="nytclient_playerbar">
                     <button onclick="NYTReloadVideo()">⟳</button>

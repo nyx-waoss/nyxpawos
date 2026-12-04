@@ -1,3 +1,4 @@
+/*default_theme.css*/
 /*
 COLORS
 Idle: rgba(75, 75, 75, 0.5);
@@ -24,10 +25,12 @@ Active: rgba(45, 45, 45, 0.5);*/
 :root {
     --blur-multiplier: 1;
 
-    --btn-primary-base: rgb(0, 145, 255);
+    /*--btn-primary-base: rgb(0, 145, 255);
     --btn-primary-hover: rgb(54, 168, 255);
     --btn-primary-active: rgb(0, 126, 222);
 
+    --btn-alt-primary-base: rgba(62, 130, 255, 0.7);
+    --btn-alt-primary-border: rgba(29, 131, 255, 0.8);
     
     --sysbar-base: rgba(0, 0, 0, 0.288);
     --sysbar-second: #0000007b;
@@ -44,16 +47,23 @@ Active: rgba(45, 45, 45, 0.5);*/
     --win-grab-btn: rgba(0, 0, 0, 0.372);
     --win-grab-btn-hover: rgba(107, 107, 107, 0.425);
 
-    --win-bg: rgba(0, 0, 0, 0.656);
+    --win-bg: rgb(31, 31, 31);
     --win-second: rgba(0, 0, 0, 0.438);
     --win-text: rgb(255, 255, 255);
+    --win-text-second: rgb(97, 97, 97);
+
+    --win-bg-static: rgb(43, 43, 43);
+
+    --appcenter-el-bg: rgba(58, 58, 58, 0.94);
+    --appcenter-el-border: rgba(107, 107, 107, 0.94);
+    --appcenter-nk-hint: rgba(32, 32, 32, 0.9);
     
     --uisetting-base: rgb(46, 46, 46);
     --uisetting-hover: rgb(62, 62, 62);
     --settings-divider: rgba(255, 255, 255, 0.212);
 
     --uisetting-second: #555;
-    --uisetting-third: #292929;
+    --uisetting-third: #493939;
 
     --file-recombtn-base: rgba(255, 255, 255, 0.130);
     --file-recombtn-hover: rgba(255, 255, 255, 0.205);
@@ -65,8 +75,11 @@ Active: rgba(45, 45, 45, 0.5);*/
     --file-btn-selected: rgba(0, 78, 138, 0.419);
     --file-btn-border: rgba(0, 0, 0, 0.5);
     
+    --icon-filter: brightness(0) invert(1);
 
-    /*
+    --current-accent-color: rgb(0, 145, 255);
+
+    
     --sysbar-base: rgba(255, 255, 255, 0.288);
     --sysbar-second: #ffffff7b;
     --sysbar-third: #ffffffea;
@@ -100,38 +113,74 @@ Active: rgba(45, 45, 45, 0.5);*/
     --file-btn-border: rgba(0, 0, 0, 0.5);*/
 
     --window-border-radius:12px;
+
+    /*--newui-elm-base: rgba(255, 255, 255, 0.03);
+    --newui-elm-active: rgba(255, 255, 255, 0.2);
+    --newui-elm-btn: rgba(255, 255, 255, 0.1);
+    --newui-elm-border: rgba(255, 255, 255, 0.1);
+    --newui-listel-hover: rgba(255, 255, 255, 0.205);*/
+}
+
+html::after {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none;
+    z-index: 999999;
+
+    --radius: 24px;
+    --bg-color: #000000;
+
+    background:
+        radial-gradient(circle at 100% 100%, transparent var(--radius), var(--bg-color) var(--radius)) top left,
+        radial-gradient(circle at 0% 100%, transparent var(--radius), var(--bg-color) var(--radius)) top right,
+        radial-gradient(circle at 100% 0%, transparent var(--radius), var(--bg-color) var(--radius)) bottom left,
+        radial-gradient(circle at 0% 0%, transparent var(--radius), var(--bg-color) var(--radius)) bottom right;
+    background-size: var(--radius) var(--radius);
+    background-repeat: no-repeat;
+}
+
+body {
+    background/*-image*/: rgb(255, 255, 255);
 }
 
 /* Scroll bar */
-* {
+/** {
     scrollbar-width: thin;
     scrollbar-color: rgba(255,255,255,0.25) rgba(0,0,0,0.3);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-}
+}*/
 
 ::-webkit-scrollbar {
-    width: 10px;
-    height: 10px;
-    border-radius: 8px;
+    width: 6px;
+    border-radius: 999em;
 }
 
+/* Track */
 ::-webkit-scrollbar-track {
-    background: rgba(0,0,0,0.25);
+    background: var(--newui-elm-btn);
+    border-radius: 999em;
 }
 
+/* Handle */
 ::-webkit-scrollbar-thumb {
-    background: rgba(255,255,255,0.4);
-    border-radius: 8px;
+    background: var(--newui-elm-active);
+    border-radius: 999em;
 }
 
+/* Handle on hover */
 ::-webkit-scrollbar-thumb:hover {
-    background: rgba(255,255,255,0.6);
+    background: var(--newui-listel-hover);
+    border-radius: 999em;
 }
 
 
 body::before {
-    background/*-image*/: var(--wallpaper, url(assets/wallpaper.jpg));
+    background-image: var(--wallpaper, url(assets/wallpaper.jpg));
 }
 
 #startupscr {
@@ -210,6 +259,43 @@ body::before {
     background-color: transparent;
 }
 
+/* Generic Overlay & Modal */
+.f-overlay .f-modal {
+    background-color: var(--win-bg-static);
+    border-radius: var(--window-border-radius);
+}
+
+.f-overlay .f-modal .title {
+    color: var(--win-text);
+}
+
+.f-overlay .f-modal .subtitle {
+    color: var(--win-text);
+}
+
+.f-overlay .f-modal i {
+    background-color: var(--win-second);
+    border-radius: 50%;
+    color: var(--win-text);
+}
+
+.f-overlay .f-modal .f-input {
+    background-color: var(--newui-elm-base);
+    border: 1px solid var(--newui-elm-border);
+    border-radius: 8px;
+    color: var(--win-text);
+}
+.f-overlay .f-modal .f-modal-btn-wrapper button {
+    background-color: var(--newui-elm-btn);
+    border: 1px solid var(--newui-elm-border);
+    border-radius: 8px;
+
+    color: var(--win-text);
+}
+.f-overlay .f-modal .f-modal-btn-wrapper button:active {
+    background-color: var(--newui-elm-active);
+}
+
 /* notis */
 #NotificationList {
     position: fixed;
@@ -236,8 +322,8 @@ body::before {
     position: absolute;
     inset: -2px;
 
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(calc(10px * var(--blur-multiplier)));
+    -webkit-backdrop-filter: blur(calc(10px * var(--blur-multiplier)));
     will-change: transform;
 
     mask-image: 
@@ -263,12 +349,15 @@ body::before {
     flex-direction: column;
     gap: 12px;
     padding: 10px;
+    box-sizing: border-box;
     position: relative;
 
     align-items: center;
 
     width: 340px;
-    height: 100px;
+    min-height: 100px;
+    max-height: 160px;
+    height: auto;
 
     background: 
         linear-gradient(135deg, 
@@ -295,7 +384,7 @@ body::before {
     background: rgba(255, 255, 255, 0.4);
     border: 1px solid rgba(255, 255, 255, 0.2);
     border-radius: 50%;
-    backdrop-filter: blur(5px);
+    backdrop-filter: blur(calc(2px * var(--blur-multiplier)));
     
     color: rgba(0, 0, 0, 1);
     font-size: 12px;
@@ -438,7 +527,7 @@ body::before {
     padding: 8px;
     border: none;
     background: #ffffff3b;
-    color: rgb(255, 255, 255);
+    color: var(--win-text);
     border-radius: 8px;
 }
 
@@ -450,13 +539,18 @@ body::before {
     margin-top: 5px;
     padding: 8px;
     border: none;
-    background: #ffffff22;
+    background: var(--current-accent-color);
     color: rgb(255, 255, 255);
     border-radius: 8px;
 }
 
 #msg-box-okbtn:hover {
-    background: #275bb5;
+    background: color-mix(in srgb, var(--current-accent-color), black 20%);
+    color: rgb(255, 255, 255);
+}
+
+#msg-box-okbtn:active {
+    background: color-mix(in srgb, var(--current-accent-color), black 28%);
     color: rgb(255, 255, 255);
 }
 
@@ -479,7 +573,7 @@ body::before {
     display: flex;
     flex-direction: column;
     align-items: center;
-    background: var(--win-bg, rgba(0, 0, 0, 0.72));
+    background: var(--win-bg-translucent, rgba(0, 0, 0, 0.72));
     backdrop-filter: blur(calc(20px * var(--blur-multiplier)));
     will-change: transform;
     font-family: 'Outfit', sans-serif;
@@ -566,16 +660,14 @@ body::before {
     margin-top: 5px;
     padding: 8px;
     border: none;
-    background: #ffffff3b;
-    color: rgb(255, 255, 255);
+    background-color: var(--newui-elm-base);
+    border: 1px solid var(--newui-elm-border);
+    color: var(--win-text);
     border-radius: 8px;
     margin-bottom: 5px;
     margin-top: 14px;
 }
 
-#msg-box-win-input:hover {
-    background: #ffffff6b;
-}
 
 #msg-box-win-btnsdiv {
     width: 100%;
@@ -591,18 +683,18 @@ body::before {
     margin-top: 5px;
     padding: 8px;
     border: none;
-    background-color: rgb(0, 145, 255);
+    background-color: var(--current-accent-color);
     color: rgb(255, 255, 255);
     border-radius: 8px;
 }
 
 #msg-box-win-okbtn:hover {
-    background-color: rgb(54, 168, 255);
+    background-color: color-mix(in srgb, var(--current-accent-color), black 20%);
     color: rgb(255, 255, 255);
 }
 
 #msg-box-win-okbtn:active {
-    background-color: rgb(0, 126, 222);
+    background-color: color-mix(in srgb, var(--current-accent-color), black 28%);
     color: rgb(255, 255, 255);
 }
 
@@ -632,22 +724,34 @@ body::before {
     display: flex;
     flex-direction: column;
     align-items: center;
-    background: var(--win-bg, rgba(0, 0, 0, 0.72));
+    gap: 12px;
+    background: var(--win-bg-translucent, rgba(0, 0, 0, 0.72));
     backdrop-filter: blur(calc(20px * var(--blur-multiplier)));
     font-family: 'Outfit', sans-serif;
     box-shadow: 0px 5px 5px rgba(0, 0, 0, 0.4);
-    border-radius: 8px;
-    width: 350px;
+    border-radius: 18px;
+    min-width: 350px;
     width: auto;
     height: fit-content;
-    padding: 20px;
+    padding: 18px;
+    box-sizing: border-box;
     top: 50%;
     left: 50%;
-    transform: translate(-50%, -50%);
     text-align: left;
     z-index: 9004;
     position: fixed;
-    color: white;
+    color: var(--win-text, white);
+
+    pointer-events: all;
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+    transition: transform 0.2s ease, opacity 0.2s ease, height 0.2s ease;
+}
+
+#quickview.hideqv {
+    pointer-events: none;
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.3 );
 }
 
 #quickview_img {
@@ -666,7 +770,7 @@ body::before {
 }
 
 #quickview p {
-    color: white;
+    color: var(--win-text, white);
 }
 
 #quickview_div_closebtn {
@@ -681,13 +785,16 @@ body::before {
 }
 
 #quickview_closebtn {
-    width: 18px;
-    height: 18px;
+    width: 22px;
+    height: 22px;
     border-radius: 50%;
     background-color: rgba(255, 255, 255, 0.224);
-    color: white;
-    font-size: 10px;
+    color: var(--win-text, white);
+    font-size: 12px;
     border: none;
+}
+#quickview_closebtn:hover {
+    background-color: rgba(255, 255, 255, 0.3);
 }
 
 /*login scr*/
@@ -701,8 +808,8 @@ body::before {
     left: 0;
     width: 100%;
     height: 100%;
-    background-color: rgba(0, 0, 0, 0.445);
-    backdrop-filter: blur(calc(10px * var(--blur-multiplier)));
+    background-color: rgba(0, 0, 0, 0.1);
+    /*backdrop-filter: blur(calc(10px * var(--blur-multiplier)));*/
     z-index: 9003;
 }
 
@@ -710,11 +817,25 @@ body::before {
     color: transparent;
     font-size: 90px;
     font-family: 'Outfit', sans-serif;
-    background: linear-gradient(to bottom, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.6));
+    font-weight: 500;
+    background: linear-gradient(to bottom, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.1));
+    text-shadow: 5px 5px 20px rgba(0, 0, 0, 0.2);
     background-clip: text;
     -webkit-background-clip: text;
-    margin-bottom: 190px;
+    margin-bottom: 220px;
 }
+
+/*#loginscr_time::before {
+    display: block;
+    position: relative;
+    content: "";
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+
+    backdrop-filter: blur(2px);
+    border-radius: 18px;
+}*/
 
 #loginscr_userlist {
     height: auto;
@@ -730,8 +851,8 @@ body::before {
 .loginscr_account {
     padding: 10px;
     margin-bottom: 8px;
-    border-radius: 8px;
-    background-color: rgb(46, 46, 46);
+    border-radius: 14px;
+    /*background-color: rgb(46, 46, 46);*/
     height: 50px;
     width: 220px;
     display: flex;
@@ -741,10 +862,14 @@ body::before {
     gap: 20px;
     color: white;
     font-family: 'Outfit', sans-serif;
+
+    background-color: rgba(0, 0, 0, 0.25);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(calc(20px * var(--blur-multiplier)));
 }
 
 .loginscr_account:hover {
-    background-color: rgb(62, 62, 62);
+    background-color: rgba(0, 0, 0, 0.4);
 }
 
 .loginscr_texts {
@@ -783,13 +908,13 @@ body::before {
 
 
 #loginscr-btn_login {
-    background-color: rgb(0, 145, 255);
+    background-color: var(--current-accent-color);
 }
 #loginscr-btn_login:hover {
-    background-color: rgb(54, 168, 255);
+    background-color: color-mix(in srgb, var(--current-accent-color), rgb(255, 255, 255) 14%);
 }
 #loginscr-btn_login:active {
-    background-color: rgb(0, 126, 222);
+    background-color: color-mix(in srgb, var(--current-accent-color), black 14%);
 }
 
 #loginscr-btnsdiv {
@@ -863,9 +988,10 @@ body::before {
     height: auto;
 
     background: rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(0, 0, 0, 0.2);
     border-radius: 8px;
 
-    backdrop-filter: blur(30px);
+    backdrop-filter: blur(calc(20px * var(--blur-multiplier)));
 
     display: flex;
     flex-direction: column;
@@ -915,13 +1041,13 @@ body::before {
 
 
 #sysaskfornewuserdata-btn_login {
-    background-color: rgb(0, 145, 255);
+    background-color: var(--current-accent-color);
 }
 #sysaskfornewuserdata-btn_login:hover {
-    background-color: rgb(54, 168, 255);
+    background-color: color-mix(in srgb, var(--current-accent-color), rgb(255, 255, 255) 14%);
 }
 #sysaskfornewuserdata-btn_login:active {
-    background-color: rgb(0, 126, 222);
+    background-color: color-mix(in srgb, var(--current-accent-color), black 14%);
 }
 
 #sysaskfornewuserdata-btnsdiv {
@@ -1002,6 +1128,37 @@ body::before {
     box-sizing: border-box;
 }
 
+#topbar_centerinfo button {
+    min-width: 0;
+    max-width: 0;
+    width: auto;
+    height: 20px;
+    border: none;
+    border-radius: 999em;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+
+    background-color: rgb(48, 152, 255);
+    color: rgb(255, 255, 255);
+    transition: max-width 0.3s ease, padding 0.3s ease, opacity 0.2s ease, filter 0.2s ease;
+    box-shadow: 0 0 10px rgb(48, 152, 255), 0 0 20px rgb(48, 152, 255);
+
+    opacity: 0;
+}
+#topbar_centerinfo button:hover {
+    filter: brightness(0.9);
+}
+#topbar_centerinfo button:active {
+    filter: brightness(0.78);
+}
+#topbar_centerinfo button.showactivity {
+    min-width: 60px;
+    max-width: 150px;
+    padding: 0 10px;
+    opacity: 1;
+}
+
 #top_bar .center {
     position: absolute;
     left: 50%;
@@ -1021,7 +1178,7 @@ body::before {
 #timetext {
     color: white;
     font-family: 'Outfit', sans-serif;
-    text-shadow: 1px 1px 7px rgba(0, 0, 0, 0.4);
+    text-shadow: 1px 1px 7px rgba(0, 0, 0, 0.3);
 }
 
 #topbar_button {
@@ -1158,11 +1315,14 @@ body::before {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 3px;
-    background: var(--sysbar-second, #0000007b);
-    color: white;
-    padding: 10px;
-    border-radius: 8px;
+    gap: 2px;
+    /*background: var(--sysbar-second, #0000007b);*/
+    background-color: var(--newui-elm-btn);
+    border: 1px solid var(--newui-elm-border);
+    box-shadow: 6px 6px 12px rgba(0, 0, 0, 0.1);
+    color: var(--win-text, white);
+    padding: 6px;
+    border-radius: 12px;
     z-index: 8035;
     backdrop-filter: blur(calc(10px * var(--blur-multiplier)));
     will-change: transform;
@@ -1171,20 +1331,43 @@ body::before {
     min-width: 180px;
 }
 
-.dropdown-menu button {
+.dropdown-menu button:not(.controlpanel_minisetting) {
     background-color: transparent;
     border: none;
-    border-radius: 8px;
+    border-radius: 9px;
+    /*color: var(--win-text, white);*/
     color: white;
-    padding: 4px;
+    padding: 0px 12px;
     margin: 0;
     width: 100%;
     height: 25px;
-    text-align: center;
+    text-align: left;
+    
+    display: flex;
+    align-items: center;
+    justify-content: start;
+    gap: 8px;
+}
+.dropdown-menu button:not(.controlpanel_minisetting):hover {
+    background-color: rgba(255, 255, 255, 0.11);
 }
 
-.dropdown-menu button:hover {
-    background-color: rgba(255, 255, 255, 0.15);
+.dropdown-menu button:not(.controlpanel_minisetting) i {
+    font-size: 14px;
+    width: 14px;
+    height: 14px;
+}
+
+.dropdown-menu button:not(.controlpanel_minisetting) span {
+    width: 100%;
+    height: 100%;
+    flex: 1;
+    padding: 0;
+    margin: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: start;
 }
 
 
@@ -1201,6 +1384,8 @@ body::before {
     align-items: center;
     padding: 8px;
     background: transparent;
+    border: none;
+    box-shadow: none;
     backdrop-filter: none;
 }
 #control-dropdown::before {
@@ -1209,8 +1394,8 @@ body::before {
     position: absolute;
     inset: -2px;
 
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(calc(10px * var(--blur-multiplier)));
+    -webkit-backdrop-filter: blur(calc(10px * var(--blur-multiplier)));
     will-change: transform;
 
     background: radial-gradient(
@@ -1235,6 +1420,7 @@ body::before {
     position: relative;
     z-index: 1;
 }
+.controlpanel_minisetting,
 .controlpanel_smallsetting,
 .controlpanel_setting,
 .controlpanel_twowrapper {
@@ -1251,10 +1437,57 @@ body::before {
     justify-content: center;
     gap: 8px;
 }
+
+
+
+.controlpanel_minisetting {
+    width: 60px !important;
+    height: 60px !important;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.3) !important;
+    border: 1px solid rgba(255, 255, 255, 0.4) !important;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    align-items: center;
+    justify-content: center;
+    padding: 6px;
+    box-sizing: border-box;
+    transition: background 0.2s ease;
+}
+.controlpanel_minisetting:hover {
+    background: rgba(255, 255, 255, 0.4) !important;
+}
+
+.controlpanel_minisetting.minictrl_active {
+    background: linear-gradient(
+        to bottom,
+        var(--current-accent-color),
+        color-mix(in srgb, var(--current-accent-color), black 10%)
+    ) !important;
+    border: 1px solid rgba(255, 255, 255, 0.55) !important;
+}
+.controlpanel_minisetting.minictrl_active:hover {
+    background: linear-gradient(
+        to bottom,
+        color-mix(in srgb, var(--current-accent-color), rgb(255, 255, 255) 10%),
+        var(--current-accent-color)
+    ) !important;
+}
+
+.controlpanel_minisetting img {
+    width: 24px;
+    height: 24px;
+    object-fit: cover;
+    filter: brightness(0) invert(1);
+}
+
+
+
 .controlpanel_smallsetting {
     width: 50%;
     height: 60px;
-    border-radius: 12px;
+    border-radius: 18px;
     background-color: rgba(255, 255, 255, 0.3);
     border: 1px solid rgba(255, 255, 255, 0.4);
     display: flex;
@@ -1280,12 +1513,18 @@ body::before {
     margin-left: 18px;
     filter: brightness(0) invert(1);
 }
+
+
+
 .controlpanel_setting {
     width: 100%;
     height: 60px;
-    border-radius: 12px;
+    border-radius: 18px;
     background-color: rgba(255, 255, 255, 0.3);
-    border: 1px solid rgba(255, 255, 255, 0.4);
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    border-left: 1px solid rgba(255, 255, 255, 0.4);
+    border-right: 1px solid rgba(255, 255, 255, 0.4);
     display: flex;
     flex-direction: column;
     gap: 4px;
@@ -1406,6 +1645,7 @@ body::before {
     width: 450px;
     height: 230px;
     background: var(--sysbar-third, #181818ea);
+    box-shadow: 0 8px 12px rgba(0, 0, 0, 0.1);
 
     background-image: url('assets/morning.png');
     background-size: cover;
@@ -1414,12 +1654,7 @@ body::before {
     
     overflow: hidden;
 
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    align-items: center;
-    justify-content: space-between;
-    padding: 8px;
+    color: white;
 }
 
 #brief-dropdown::before {
@@ -1497,13 +1732,15 @@ body::before {
 #brief_dp_openbtn {
     width: 100%;
     height: 30px;
-    background-color: rgba(255, 255, 255, 0.5);
+    background-color: rgba(255, 255, 255, 0.3);
     border-radius: 8px;
     flex-shrink: 0;
+
+    color: white;
 }
 
 #brief_dp_openbtn:active {
-    background-color: rgba(201, 201, 201, 0.5);
+    background-color: rgba(201, 201, 201, 0.42);
 }
 
 #brief_dp_content_usage {
@@ -1517,7 +1754,7 @@ body::before {
 .brief_dp_content_usage_card {
     width: 100%;
     height: 50px;
-    background-color: rgba(255, 255, 255, 0.5);
+    background-color: rgba(255, 255, 255, 0.36);
     border-radius: 8px;
 
     display: flex;
@@ -1528,7 +1765,7 @@ body::before {
 }
 
 .brief_dp_content_usage_card:active {
-    background-color: rgba(201, 201, 201, 0.5);
+    background-color: rgba(255, 255, 255, 0.44);
 }
 
 .brief_dp_content_usage_card_img {
@@ -1606,17 +1843,17 @@ body::before {
 }
 
 .appbar-app:active {
-    transform: scale(1.35);
+    transform: scale(1.4);
     filter: brightness(0.60);
     transition: filter 0.05s ease;
 }
 
 .appbar-app.appbar-neighbor-1 {
-    transform: scale(1.15);
+    transform: scale(1.2);
 }
 
 .appbar-app.appbar-neighbor-2 {
-    transform: scale(1.07);
+    transform: scale(1.1);
 }
 
 .app-img {
@@ -1651,12 +1888,12 @@ body::before {
     left: 0;
     top: 0;
 
-    color: white;
+    color: var(--win-text, white);
     background-color: var(--sysbar-second, #0000007b);
     width: auto;
     height: auto;
-    padding: 10px;
-    border-radius: 6px;
+    padding: 6px;
+    border-radius: 12px;
     backdrop-filter: blur(calc(10px * var(--blur-multiplier)));
     font-family: 'Outfit', sans-serif;
     text-align: center;
@@ -1671,15 +1908,21 @@ body::before {
 .appbar-ctxmenu-btn {
     background-color: transparent;
     border: none;
-    border-radius: 8px;
-    color: white;
-    padding: 6px;
+    border-radius: 9px;
+    color: var(--win-text, white);
+    padding: 0px 12px;
     margin: 0;
     width: 100%;
+    height: 25px;
+    text-align: center;
+    
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .appbar-ctxmenu-btn:hover {
-    background-color: #0000007b;
+    background-color: rgba(255, 255, 255, 0.11);
 }
 
 .appbar-ctxmenu-btn:active {
@@ -1687,9 +1930,9 @@ body::before {
 }
 
 .appbar-separator {
-    width: 30px;
+    width: 40px;
     height: 1px;
-    background: rgba(255, 255, 255, 0.4);
+    background: rgba(255, 255, 255, 0.3);
     margin: 0 4px;
     align-self: center;
 }
@@ -1733,18 +1976,11 @@ body::before {
 }
 
 .window {
-    position: fixed;
-    top: 100px;
-    left: 100px;
-
-    width: 300px;
-    height: 200px;
-
     background-color: var(--win-bg, rgba(0, 0, 0, 0.656));
-    backdrop-filter: blur(calc(60px * var(--blur-multiplier)));
+    /*backdrop-filter: blur(calc(50px * var(--blur-multiplier)));*/
     will-change: transform;
-    color: white;
-    border-radius: var(--window-border-radius);
+    color: var(--win-text, white);
+    border-radius: calc(1.3 * var(--window-border-radius));
 
     box-shadow: 0px 5px 5px rgba(0, 0, 0, 0.27);
     border: 1px solid rgba(255, 255, 255, 0.1);
@@ -1754,13 +1990,21 @@ body::before {
 
     font-family: 'Outfit', sans-serif;
 
-    display: flex;
-    flex-direction: column;
-
     transform: scale(0.9);
-    transition: transform 0.1s ease, opacity 0.1s ease;
+    transition: transform 0.1s ease, opacity 0.1s ease, translate 0.1s ease;
     opacity: 0;
     contain: layout style;
+}
+
+.window.minimizing {
+    transition: transform 0.2s ease, opacity 0.2s ease, translate 0.2s ease;
+}
+
+.window.minimized {
+    translate: -750px;
+    opacity: 0 !important;
+    transform: scale(0.4) !important;
+    pointer-events: none;
 }
 
 .window.win-animating {
@@ -1805,6 +2049,7 @@ body::before {
     border: none;
     color: var(--win-text, white);
     font-size: 10px;
+    font-weight: 600;
     padding: 3px;
     border-radius: 50%;
     width: 20px;
@@ -1874,13 +2119,13 @@ body::before {
 
 
 #files-btn_newfile {
-    background-color: rgb(0, 145, 255);
+    background-color: var(--current-accent-color);
 }
 #files-btn_newfile:hover {
-    background-color: rgb(54, 168, 255);
+    background-color: color-mix(in srgb, var(--current-accent-color), rgb(255, 255, 255) 14%);
 }
 #files-btn_newfile:active {
-    background-color: rgb(0, 126, 222);
+    background-color: color-mix(in srgb, var(--current-accent-color), black 14%);
 }
 
 .tab-content {
@@ -1903,10 +2148,7 @@ body::before {
     border-radius: 8px;
     background-color: var(--uisetting-base, rgb(46, 46, 46));
     font-family: 'Outfit', sans-serif;
-    color: white;
-}
-.uisetting:active {
-    background-color: rgb(54, 54, 54);
+    color: var(--win-text, white);
 }
 
 .uisetting_container {
@@ -1923,9 +2165,9 @@ body::before {
     gap: 10px;    
 }
 
-/*.uisetting:hover {
-    background-color: var(--uisetting-hover, rgb(62, 62, 62));
-}*/
+.uisetting:hover {
+    filter: brightness(0.95);
+}
 
 .checkbox {
     display: flex;
@@ -1933,7 +2175,7 @@ body::before {
 }
 
 .checkbox input {
-    accent-color: #4da3ff;
+    accent-color: var(--current-accent-color);
 }
 
 .switch-row {
@@ -1977,7 +2219,7 @@ body::before {
 }
 
 .switch input:checked + .slider {
-    background: #359326;
+    background-color: color-mix(in srgb, var(--current-accent-color), black 20%);
 }
 
 .switch input:checked + .slider::before {
@@ -1986,6 +2228,16 @@ body::before {
 
 input[type="range"] {
     width: 100%;
+    accent-color: var(--current-accent-color);
+}
+
+input[type="color"] {
+    width: 120px;
+    margin: 0;
+    margin-top: 10px;
+    border-radius: 6px;
+    height: 28px;
+    padding: 0;
 }
 
 .text-input {
@@ -1995,7 +2247,7 @@ input[type="range"] {
     border-radius: 6px;
     border: none;
     background: var(--uisetting-second, #555);
-    color: rgb(255, 255, 255);
+    color: var(--win-text, white);
 }
 
 .select {
@@ -2003,7 +2255,7 @@ input[type="range"] {
     padding: 6px;
     border-radius: 6px;
     background: var(--uisetting-second, #555);
-    color: white;
+    color: var(--win-text, white);
     border: none;
 }
 
@@ -2012,7 +2264,7 @@ input[type="range"] {
     border-radius: 6px;
     border: none;
     background: var(--uisetting-second, #555);
-    color: white;
+    color: var(--win-text, white);
     border: 1px solid #7b7b7b;
 }
 
@@ -2022,9 +2274,23 @@ input[type="range"] {
 }
 
 .btn.primary {
-    background: rgba(106, 173, 255, 0.5) !important;
-    border: 1px solid rgba(88, 163, 255, 0.8);
+    background: linear-gradient(
+        to bottom,
+        color-mix(in srgb, var(--current-accent-color), black 10%),
+        color-mix(in srgb, var(--current-accent-color), black 20%)
+    ) !important;
+    border: 1px solid color-mix(in srgb, var(--current-accent-color), black 20%);
     color: rgb(255, 255, 255);
+}
+.btn.primary:hover {
+    opacity: 1;
+}
+.btn.primary:active {
+    background: linear-gradient(
+        to bottom,
+        color-mix(in srgb, var(--current-accent-color), black 19%),
+        color-mix(in srgb, var(--current-accent-color), black 29%)
+    ) !important;
 }
 
 #screendiv {
@@ -2073,7 +2339,7 @@ input[type="range"] {
 .userinfotitle {
     margin: 0;
     font-size: 18px;
-    color: rgb(255, 255, 255);
+    color: var(--win-text, white);
 }
 
 .userinfosubtitle {
@@ -2128,10 +2394,11 @@ Otros:*/
     left: 50%;
     transform: translate(-50%, -50%) scale(1);
  
-    background: rgba(0, 0, 0, 0.656);
+    background: var(--win-bg-translucent, rgba(0, 0, 0, 0.656));
+    color: var(--win-text, white);
     backdrop-filter: blur(calc(20px * var(--blur-multiplier)));
-    color: white;
     border-radius: 30px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
  
     width: 700px !important;
     height: 500px !important;
@@ -2141,7 +2408,6 @@ Otros:*/
     gap: 10px;
     align-items: center;
     opacity: 1;
-    filter: blur(0px);
     transition: transform 0.15s cubic-bezier(0.25, 0.46, 0.45, 0.94), 
                 opacity 0.15s ease,
                 backdrop-filter 0.15s ease,
@@ -2162,9 +2428,12 @@ Otros:*/
 }
 
 #appcenter_nekiriHint {
+    position: fixed;
+    transform: translateY(-40px);
+    background: var(--appcenter-nk-hint, rgba(0, 0, 0, 0.656));
+
     display: flex;
     flex-direction: column;
-    background-color: #ffffff10;
     border-radius: 8px;
     color: white;
     font-family: 'Outfit', sans-serif;
@@ -2176,13 +2445,22 @@ Otros:*/
 }
 #appcenter_nekiriHint p {
     margin: 0;
+    color: var(--win-text, white);
 }
 
 #appcentertopbtns {
+    position: absolute;   /* clave: sale del flujo del flex */
+    top: 0;
+    left: 0;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0 3%;         /* reemplaza el width:94% centrado */
     display: flex;
     flex-direction: row;
-    gap: 16px;
-    width: 90%;
+    align-items: center;
+    gap: 10px;
+    z-index: 2;
+    pointer-events: none;   /* el div en sí no bloquea clicks al grid... */
 }
 
 #appcentertopbtns input {
@@ -2194,8 +2472,10 @@ Otros:*/
     padding: 0 16px;
     border-radius: 9999px;
 
-    background-color: rgba(255, 255, 255, 0.196);
-    color: white;
+    background-color: var(--appcenter-el-bg);
+    border: 1px solid var(--appcenter-el-border);
+    z-index: 1;
+    color: var(--win-text, white);
     font-size: 14px;
 }
 
@@ -2208,13 +2488,20 @@ Otros:*/
     padding: 0 16px;
     border-radius: 50%;
 
-    background-color: rgba(255, 255, 255, 0.196);
-    color: white;
-    font-size: 14px;
+    pointer-events: auto;
+
+    background-color: var(--appcenter-el-bg);
+    border: 1px solid var(--appcenter-el-border);
+    color: var(--win-text, white);
+    font-size: 16px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 #appcenterclose:hover {
-    background-color: rgba(255, 255, 255, 0.336);
+    background-color: var(--newui-elm-active);
 }
 
 #appcenterapps {
@@ -2224,6 +2511,9 @@ Otros:*/
     width: 90%;
     overflow-y: scroll;
     will-change: scroll-position;
+
+    padding-top: 80px;
+    padding-bottom: 20px;
 }
 
 .appcenter_appdiv {
@@ -2322,10 +2612,10 @@ Otros:*/
 }
 
 .syssetup_container {
-    background: rgba(255, 255, 255, 0.747);
+    background: rgba(255, 255, 255, 0.8);
     border: none;
-    border-radius: 8px;
-    box-shadow: 0px 0px 5px rgb(84, 84, 84);
+    border-radius: 18px;
+    box-shadow: 0px 0px 20px rgba(0, 0, 0, 0.1);
     padding: 50px;
     display: flex;
     flex-direction: column;
@@ -2339,21 +2629,22 @@ Otros:*/
 }
 
 .syssetup_btn {
-    border-radius: 8px;
+    border-radius: 10px;
     border: none;
-    background-color: rgb(0, 145, 255);
+    background-color: var(--current-accent-color);
     color: white;
     height: 30px;
     width: auto;
+    min-width: 80px;
     margin-top: 15px;
 }
 
 .syssetup_btn:hover {
-    background-color: rgb(54, 168, 255);
+    background-color: color-mix(in srgb, var(--current-accent-color), rgb(255, 255, 255) 14%);
 }
 
 .syssetup_btn:active {
-    background-color: rgb(0, 126, 222);
+    background-color: color-mix(in srgb, var(--current-accent-color), black 14%);
 }
 
 .syssetup_img {
@@ -2367,10 +2658,40 @@ Otros:*/
 }
 
 .syssetup_divider {
-    width: 95%;
+    width: 100%;
     height: 2px;
-    background-color: rgb(194, 194, 194);
+    background-color: rgba(0, 0, 0, 0.1);
+    border-radius: 999em;
 }
+
+#syssetup_draganddropzone {
+    width: 700px;
+    height: 200px;
+    border: 2px dashed #aaa;
+    border-radius: 12px;
+    transition: background 0.2s, border-color 0.2s;
+}
+#syssetup_draganddropzone.drag-over {
+    background: #e8f0fe;
+    border-color: #4a90e2;
+}
+
+.syssetup_container select {
+    width: 100%;
+    height: 20px;
+
+    background-color: white;
+    border: 1px solid rgba(0, 0, 0, 0.2);
+    border-radius: 5px;
+    color: black;
+}
+
+.syssetup_container input {
+    color-scheme: light;
+}
+
+
+
 
 .accs-high-contrast {
     background: black !important;
@@ -2396,31 +2717,31 @@ Otros:*/
 }
 
 #askForImageFile-btn_fromfs {
-    background-color: rgb(0, 145, 255);
+    background-color: var(--current-accent-color);
     color: white;
     border: none;
     border-radius: 6px;
 }
 
 #askForImageFile-btn_fromfs:hover {
-    background-color: rgb(54, 168, 255);
+    background-color: color-mix(in srgb, var(--current-accent-color), rgb(255, 255, 255) 14%);
 }
 
 #askForImageFile-btn_fromfs:active {
-    background-color: rgb(0, 126, 222);
+    background-color: color-mix(in srgb, var(--current-accent-color), black 14%);
 }
 
 #askForImageFile-btn_save {
-    background-color: rgb(0, 145, 255);
+    background-color: var(--current-accent-color);
     color: white;
 }
 
 #askForImageFile-btn_save:hover {
-    background-color: rgb(54, 168, 255);
+    background-color: color-mix(in srgb, var(--current-accent-color), rgb(255, 255, 255) 14%);
 }
 
 #askForImageFile-btn_save:active {
-    background-color: rgb(0, 126, 222);
+    background-color: color-mix(in srgb, var(--current-accent-color), black 14%);
 }
 
 #askForImageFile-btn_cancel {
@@ -2449,3 +2770,14 @@ Otros:*/
 }
     
 */
+
+#setup-welcome-vid {
+    background-color: #000;
+    outline: none;
+    border: none;
+}
+
+#setup-welcome-vid:active,
+#setup-welcome-vid:focus {
+    cursor: none;
+}

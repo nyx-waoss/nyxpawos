@@ -15,16 +15,19 @@ console.log("INFO: apps/vengegame.js has no .js code to provide"); // quita esta
 
 
 //Codigo arriba ⬆️⬆️
-const iframe = document.getElementById('iframevenge');
+const vengegame_iframe = document.getElementById('iframevenge');
 
 function init_vengegame() {
     console.log('Initiating vengegame...');
-    iframe.src = 'https://venge.io/';
+    vengegame_iframe.src = 'https://venge.io/';
+    SysVar.preventSleepScreen = true;
 }
 
 function cleanup_vengegame() {
     console.log('Cleaning vengegame...');
-    iframe.src = '../../connecting.html';
+    vengegame_iframe.src = '../../connecting.html';
+
+    SysVar.preventSleepScreen = false;
 }
 
 window.scriptReady('vengegame');

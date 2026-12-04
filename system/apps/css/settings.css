@@ -12,8 +12,9 @@
 }
 
 .settings-sidebar {
-    width: 160px;
-    background: var(--win-second, rgba(0, 0, 0, 0.288));
+    width: 180px;
+    background-color: var(--newui-elm-base);
+    border: 1px solid var(--newui-elm-border);
     padding: 6px;
     box-sizing: border-box;
     border-radius: 10px;
@@ -30,7 +31,7 @@
     background: none;
     border: none;
 
-    border-radius: 6px;
+    border-radius: 8px;
 
     display: flex;
     flex-direction: row;
@@ -42,7 +43,7 @@
     height: 12px;
     object-fit: cover;
 
-    filter: brightness(0) invert(1);
+    filter: var(--icon-filter);
 }
 .settings-sidebar .tab span {
     color: var(--win-text, white);
@@ -61,7 +62,7 @@
 .settings-sidebar .tab.profile i {
     margin: 0;
     font-size: 24px;
-    filter: brightness(0) invert(1);
+    filter: var(--icon-filter);
 }
 
 .tabprofilet p {
@@ -77,11 +78,11 @@
 }
 
 .settings-sidebar .tab:hover {
-    background-color: rgba(0, 0, 0, 0.372);
+    background-color: rgba(0, 0, 0, 0.15);
 }
 
 .settings-sidebar .tab:active {
-    background-color: rgba(0, 0, 0, 0.504);
+    background-color: rgba(0, 0, 0, 0.3);
 }
 
 .settings-content {
@@ -111,6 +112,6 @@
 }
 
 .uisetting_container button span {
-    color: white;
+    color: var(--win-text, white);
     font-size: 40px;
 }
